@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Envolve o aplicativo para ocultar o conteúdo sensível com uma tela neutra
 /// sempre que o app entrar em segundo plano ou no seletor de apps recentes

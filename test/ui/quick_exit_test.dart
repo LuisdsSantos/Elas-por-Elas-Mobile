@@ -4,7 +4,7 @@ import 'package:elas_por_elas_mobile/data/services/local_cache_service.dart';
 import 'package:elas_por_elas_mobile/data/services/session_storage.dart';
 import 'package:elas_por_elas_mobile/domain/models/user_role.dart';
 import 'package:elas_por_elas_mobile/domain/models/user_session.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';

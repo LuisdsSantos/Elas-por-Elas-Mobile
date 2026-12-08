@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
@@ -20,12 +20,7 @@ class AppTypography {
   }
 
   static TextTheme buildTextTheme() {
-    final TextTheme base = GoogleFonts.quicksandTextTheme().apply(
-      bodyColor: AppColors.texto,
-      displayColor: AppColors.roxoEscuro,
-    );
-
-    return base.copyWith(
+    return TextTheme(
       displayLarge: GoogleFonts.ubuntu(
         fontSize: 32,
         fontWeight: FontWeight.w700,

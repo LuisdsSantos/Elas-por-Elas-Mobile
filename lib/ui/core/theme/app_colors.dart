@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paleta oficial do projeto Elas por Elas, sincronizada com `css/style.css`.
 class AppColors {
