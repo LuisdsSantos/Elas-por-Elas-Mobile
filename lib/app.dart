@@ -1,0 +1,122 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
+
+import 'core/config/app_config.dart';
+import 'data/repositories/session_repository.dart';
+import 'data/repositories/support_network_repository.dart';
+import 'data/services/api_client.dart';
+import 'data/services/external_launcher_service.dart';
+import 'data/services/local_cache_service.dart';
+import 'ui/core/router/app_router.dart';
+import 'ui/core/safety/privacy_shield_wrapper.dart';
+import 'ui/core/safety/safety_controller.dart';
+import 'ui/core/theme/app_theme.dart';
+
+/// Widget raiz da aplicação Elas por Elas com injeção de dependências,
+/// roteamento declarativo (`go_router`) e camada de privacidade (`PrivacyShieldWrapper`).
+class ElasPorElasApp extends StatefulWidget {
+  const ElasPorElasApp({
+    super.key,
+    required this.sessionRepository,
+    required this.cacheService,
+    this.apiClient,
+    this.launcherService = const ExternalLauncherService(),
+  });
+
+  final SessionRepository sessionRepository;
+  final LocalCacheService cacheService;
+  final ApiClient? apiClient;
+  final ExternalLauncherService launcherService;
+
+  @override
+  State<ElasPorElasApp> createState() => _ElasPorElasAppState();
+}
+
+class _ElasPorElasAppState extends State<ElasPorElasApp> {
+  late final ApiClient _apiClient;
+  late final bool _ownsApiClient;
+  late final SupportNetworkRepository _supportNetworkRepository;
+  late final SafetyController _safetyController;
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsApiClient = widget.apiClient == null;
+    _apiClient = widget.apiClient ??
+        ApiClient(
+          baseUrl: AppConfig.apiBaseUrl,
+          tokenProvider: () => widget.sessionRepository.token,
+          onUnauthorized: () => widget.sessionRepository.clearSession(
+            notice: 'Sua sessão expirou. Entre novamente.',
+          ),
+        );
+
+    _supportNetworkRepository = SupportNetworkRepository(
+      apiClient: _apiClient,
+      cacheService: widget.cacheService,
+    );
+
+    _safetyController = SafetyController(
+      sessionRepository: widget.sessionRepository,
+      cacheService: widget.cacheService,
+      onQuickExitMemoryCleanup: _supportNetworkRepository.clearInMemoryCache,
+    );
+
+    _router = AppRouter.create(
+      sessionRepository: widget.sessionRepository,
+      safetyController: _safetyController,
+    );
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _safetyController.dispose();
+    if (_ownsApiClient) {
+      _apiClient.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: <SingleChildWidget>[
+        ChangeNotifierProvider<SessionRepository>.value(
+          value: widget.sessionRepository,
+        ),
+        ChangeNotifierProvider<SafetyController>.value(
+          value: _safetyController,
+        ),
+        Provider<ApiClient>.value(value: _apiClient),
+        Provider<LocalCacheService>.value(value: widget.cacheService),
+        Provider<SupportNetworkRepository>.value(
+          value: _supportNetworkRepository,
+        ),
+        Provider<ExternalLauncherService>.value(value: widget.launcherService),
+      ],
+      child: Builder(
+        builder: (BuildContext context) {
+          final bool shieldEnabled =
+              context.watch<SafetyController>().privacyShieldEnabled;
+
+          return MaterialApp.router(
+            title: 'Elas por Elas',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            routerConfig: _router,
+            builder: (BuildContext context, Widget? child) {
+              return PrivacyShieldWrapper(
+                enabled: shieldEnabled,
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
