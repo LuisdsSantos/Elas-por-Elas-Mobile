@@ -30,6 +30,7 @@ migrate_working_dir/
 doc/api/
 
 # Android
+android/.kotlin/
 android/app/debug
 android/app/profile
 android/app/release

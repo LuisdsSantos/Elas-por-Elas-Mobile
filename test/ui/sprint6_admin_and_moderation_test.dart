@@ -181,6 +181,9 @@ void main() {
         ),
       );
 
+      bool shiftMine = false;
+      int shiftOccupied = 1;
+
       final MockClient mockHttp = MockClient((http.Request request) async {
         final String path = request.url.path;
         if (request.method == 'GET' && path.endsWith('/profissionais/me')) {
@@ -204,6 +207,47 @@ void main() {
               'ativa': true,
               'verificadoEm': '2026-12-08T19:00:00Z',
               'unidades': <Map<String, dynamic>>[],
+            }),
+            200,
+            headers: <String, String>{
+              'content-type': 'application/json; charset=utf-8',
+            },
+          );
+        }
+        if (request.method == 'GET' && path.endsWith('/rodas/moderacao')) {
+          return http.Response(
+            jsonEncode(<String, dynamic>{
+              'alertasRisco': <Map<String, dynamic>>[],
+              'denuncias': <Map<String, dynamic>>[],
+              'turnos': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'id': 'shift-seg',
+                  'diaSemana': 'Segunda',
+                  'horario': '19h às 21h',
+                  'vagas': 2,
+                  'ocupadas': shiftOccupied,
+                  'minha': shiftMine,
+                },
+              ],
+            }),
+            200,
+            headers: <String, String>{
+              'content-type': 'application/json; charset=utf-8',
+            },
+          );
+        }
+        if (request.method == 'POST' &&
+            path.endsWith('/rodas/moderacao/turnos/shift-seg/alternar')) {
+          shiftMine = !shiftMine;
+          shiftOccupied += shiftMine ? 1 : -1;
+          return http.Response(
+            jsonEncode(<String, dynamic>{
+              'id': 'shift-seg',
+              'diaSemana': 'Segunda',
+              'horario': '19h às 21h',
+              'vagas': 2,
+              'ocupadas': shiftOccupied,
+              'minha': shiftMine,
             }),
             200,
             headers: <String, String>{

@@ -20,9 +20,11 @@ class LoginView extends StatefulWidget {
   const LoginView({
     super.key,
     this.redirectTo,
+    this.passwordResetSuccess = false,
   });
 
   final String? redirectTo;
+  final bool passwordResetSuccess;
 
   @override
   State<LoginView> createState() => _LoginViewState();
@@ -135,6 +137,16 @@ class _LoginViewState extends State<LoginView> {
               ),
             ),
             actions: <Widget>[
+              TextButton(
+                key: const Key('recovery_go_reset_btn'),
+                onPressed: sending
+                    ? null
+                    : () {
+                        Navigator.of(dialogContext).pop();
+                        context.push(AppRoutes.redefinirSenha);
+                      },
+                child: const Text('Já tenho o código'),
+              ),
               TextButton(
                 onPressed:
                     sending ? null : () => Navigator.of(dialogContext).pop(),
@@ -265,6 +277,15 @@ class _LoginViewState extends State<LoginView> {
                       child: const Text('Acessar direto sem conta →'),
                     ),
                     const SizedBox(height: 18),
+                    if (widget.passwordResetSuccess) ...<Widget>[
+                      const StatusBanner(
+                        key: Key('login_reset_success_banner'),
+                        type: StatusBannerType.success,
+                        title:
+                            'Senha redefinida com sucesso! Entre com sua nova senha.',
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                     TextFormField(
                       key: const Key('login_email_input'),
                       controller: _emailController,

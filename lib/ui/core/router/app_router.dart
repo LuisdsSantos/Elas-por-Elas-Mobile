@@ -8,6 +8,7 @@ import '../../features/admin_panel/views/admin_panel_view.dart';
 import '../../features/auth/views/login_view.dart';
 import '../../features/auth/views/register_user_view.dart';
 import '../../features/auth/views/register_volunteer_view.dart';
+import '../../features/auth/views/reset_password_view.dart';
 import '../../features/community/views/community_view.dart';
 import '../../features/home/views/home_view.dart';
 import '../../features/map/views/map_view.dart';
@@ -184,6 +185,14 @@ class AppRouter {
           path: AppRoutes.login,
           builder: (BuildContext context, GoRouterState state) => LoginView(
             redirectTo: state.uri.queryParameters['redirectTo'],
+            passwordResetSuccess: state.uri.queryParameters['redefinida'] == '1',
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.redefinirSenha,
+          builder: (BuildContext context, GoRouterState state) =>
+              ResetPasswordView(
+            initialToken: state.uri.queryParameters['token'],
           ),
         ),
         GoRoute(

@@ -1,33 +1,41 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_config.dart';
 import '../../domain/services/community_safety_guard.dart';
 import '../models/community_models.dart';
 import '../services/api_client.dart';
 
 /// Repositório da Roda de Conversa Anônima e Moderação (EP-10).
 ///
-/// Conecta-se aos endpoints `/api/v1/rodas/*` do back-end `elas-por-elas`.
-/// Caso o servidor esteja indisponível ou ainda não possua a migration V5,
-/// mantém um ambiente local seguro e funcional (espelhando `rodas-dados.js` e `painel.js`).
+/// No modo real (`demoMode == false`), todas as operações chamam `/api/v1/rodas/*`
+/// e propagam erros da API para que a interface informe claramente falhas de entrega
+/// ou indisponibilidade — nunca mascarando falha com sucesso local fictício.
+///
+/// Dados simulados em memória são usados exclusivamente quando `demoMode == true`
+/// (`--dart-define=MOCK_MODE=true`).
 class CommunityRepository {
-  CommunityRepository({required ApiClient apiClient}) : _apiClient = apiClient {
-    _resetLocalFallback();
+  CommunityRepository({
+    required ApiClient apiClient,
+    bool? demoMode,
+  })  : _apiClient = apiClient,
+        isDemoMode = demoMode ?? AppConfig.mockMode {
+    if (isDemoMode) {
+      _resetDemoState();
+    }
   }
 
   final ApiClient _apiClient;
+  final bool isDemoMode;
 
-  late List<CommunityRoomModel> _localRooms;
-  late List<ModerationReportModel> _localReports;
-  late List<ModerationRiskAlertModel> _localRiskAlerts;
-  late List<ModerationShiftModel> _localShifts;
-  int _localSeq = 1;
+  List<CommunityRoomModel> _demoRooms = <CommunityRoomModel>[];
+  List<ModerationReportModel> _demoReports = <ModerationReportModel>[];
+  List<ModerationRiskAlertModel> _demoRiskAlerts = <ModerationRiskAlertModel>[];
+  List<ModerationShiftModel> _demoShifts = <ModerationShiftModel>[];
+  int _demoSeq = 1;
 
-  bool _lastLoadedFromFallback = false;
-  bool get isUsingLocalFallback => _lastLoadedFromFallback;
-
-  void _resetLocalFallback() {
+  void _resetDemoState() {
     final DateTime now = DateTime.now();
-    _localRooms = <CommunityRoomModel>[
+    _demoRooms = <CommunityRoomModel>[
       CommunityRoomModel(
         slug: 'acolhimento',
         name: 'Acolhimento',
@@ -35,7 +43,7 @@ class CommunityRepository {
         color: const Color(0xFF7B4FC4),
         messages: <CommunityMessageModel>[
           CommunityMessageModel(
-            id: 'seed-acolhimento-1',
+            id: 'demo-acolhimento-1',
             roomSlug: 'acolhimento',
             author: 'Moderação',
             isModeration: true,
@@ -45,7 +53,7 @@ class CommunityRepository {
             createdAt: now.subtract(const Duration(minutes: 25)),
           ),
           CommunityMessageModel(
-            id: 'seed-acolhimento-2',
+            id: 'demo-acolhimento-2',
             roomSlug: 'acolhimento',
             author: 'Girassol',
             isModeration: false,
@@ -53,16 +61,6 @@ class CommunityRepository {
                 'Hoje foi um dia difícil, mas consegui conversar com alguém de confiança.',
             supportsCount: 3,
             createdAt: now.subtract(const Duration(minutes: 14)),
-          ),
-          CommunityMessageModel(
-            id: 'seed-acolhimento-3',
-            roomSlug: 'acolhimento',
-            author: 'Lua',
-            isModeration: false,
-            text:
-                'Que bom, Girassol. Esse primeiro passo é muito importante.',
-            supportsCount: 2,
-            createdAt: now.subtract(const Duration(minutes: 9)),
           ),
         ],
       ),
@@ -73,7 +71,7 @@ class CommunityRepository {
         color: const Color(0xFF246B4C),
         messages: <CommunityMessageModel>[
           CommunityMessageModel(
-            id: 'seed-recomecos-1',
+            id: 'demo-recomecos-1',
             roomSlug: 'recomecos',
             author: 'Moderação',
             isModeration: true,
@@ -81,16 +79,6 @@ class CommunityRepository {
                 'Esta roda é para celebrar recomeços, dos grandes aos pequenos.',
             supportsCount: 2,
             createdAt: now.subtract(const Duration(minutes: 40)),
-          ),
-          CommunityMessageModel(
-            id: 'seed-recomecos-2',
-            roomSlug: 'recomecos',
-            author: 'Jasmim',
-            isModeration: false,
-            text:
-                'Consegui meu primeiro emprego depois de muito tempo! Estou muito feliz.',
-            supportsCount: 5,
-            createdAt: now.subtract(const Duration(minutes: 18)),
           ),
         ],
       ),
@@ -101,7 +89,7 @@ class CommunityRepository {
         color: const Color(0xFFC2185B),
         messages: <CommunityMessageModel>[
           CommunityMessageModel(
-            id: 'seed-maternidade-1',
+            id: 'demo-maternidade-1',
             roomSlug: 'maternidade',
             author: 'Moderação',
             isModeration: true,
@@ -109,16 +97,6 @@ class CommunityRepository {
                 'Roda para mães trocarem experiências. Não compartilhe nomes ou escolas das crianças.',
             supportsCount: 2,
             createdAt: now.subtract(const Duration(minutes: 50)),
-          ),
-          CommunityMessageModel(
-            id: 'seed-maternidade-2',
-            roomSlug: 'maternidade',
-            author: 'Violeta',
-            isModeration: false,
-            text:
-                'Alguém tem dica de como explicar a separação para uma criança de 6 anos?',
-            supportsCount: 1,
-            createdAt: now.subtract(const Duration(minutes: 20)),
           ),
         ],
       ),
@@ -129,7 +107,7 @@ class CommunityRepository {
         color: const Color(0xFFB9553F),
         messages: <CommunityMessageModel>[
           CommunityMessageModel(
-            id: 'seed-autoestima-1',
+            id: 'demo-autoestima-1',
             roomSlug: 'autoestima',
             author: 'Moderação',
             isModeration: true,
@@ -137,22 +115,13 @@ class CommunityRepository {
             supportsCount: 3,
             createdAt: now.subtract(const Duration(minutes: 35)),
           ),
-          CommunityMessageModel(
-            id: 'seed-autoestima-2',
-            roomSlug: 'autoestima',
-            author: 'Aurora',
-            isModeration: false,
-            text: 'Eu gosto de como eu não desisto, mesmo cansada.',
-            supportsCount: 4,
-            createdAt: now.subtract(const Duration(minutes: 12)),
-          ),
         ],
       ),
     ];
 
-    _localReports = <ModerationReportModel>[];
-    _localRiskAlerts = <ModerationRiskAlertModel>[];
-    _localShifts = <ModerationShiftModel>[
+    _demoReports = <ModerationReportModel>[];
+    _demoRiskAlerts = <ModerationRiskAlertModel>[];
+    _demoShifts = <ModerationShiftModel>[
       const ModerationShiftModel(
         id: 'shift-seg',
         dayOfWeek: 'Segunda',
@@ -196,24 +165,17 @@ class CommunityRepository {
     ];
   }
 
-  /// Limpa qualquer estado em memória sensível (ex.: acionamento da Saída Rápida).
+  /// Limpa qualquer estado sensível em memória (ex.: acionamento da Saída Rápida).
   void clearSensitiveState() {
-    _resetLocalFallback();
+    if (isDemoMode) {
+      _resetDemoState();
+    }
   }
 
   /// Carrega as 4 salas e suas mensagens ativas.
   Future<List<CommunityRoomModel>> fetchRooms() async {
-    try {
-      final dynamic data = await _apiClient.get('/rodas');
-      final List<CommunityRoomModel> rooms = (data as List<dynamic>)
-          .cast<Map<String, dynamic>>()
-          .map<CommunityRoomModel>(CommunityRoomModel.fromJson)
-          .toList();
-      _lastLoadedFromFallback = false;
-      return rooms;
-    } catch (_) {
-      _lastLoadedFromFallback = true;
-      return _localRooms
+    if (isDemoMode) {
+      return _demoRooms
           .map<CommunityRoomModel>(
             (CommunityRoomModel r) => r.copyWith(
               messages: List<CommunityMessageModel>.of(r.messages),
@@ -221,6 +183,11 @@ class CommunityRepository {
           )
           .toList();
     }
+    final dynamic data = await _apiClient.get('/rodas');
+    return (data as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .map<CommunityRoomModel>(CommunityRoomModel.fromJson)
+        .toList();
   }
 
   /// Publica mensagem anônima na sala [roomSlug].
@@ -229,43 +196,40 @@ class CommunityRepository {
     required String nickname,
     required String text,
   }) async {
-    try {
-      final dynamic data = await _apiClient.post(
-        '/rodas/$roomSlug/mensagens',
-        body: <String, dynamic>{
-          'apelido': nickname.trim(),
-          'texto': text.trim(),
-        },
-      );
-      final Map<String, dynamic> map = data as Map<String, dynamic>;
-      final CommunityMessageModel msg = CommunityMessageModel.fromJson(
-        map['mensagem'] as Map<String, dynamic>,
-        isMine: true,
-      );
-      final CommunityMessageModel? autoReply = map['respostaAutomatica'] != null
-          ? CommunityMessageModel.fromJson(
-              map['respostaAutomatica'] as Map<String, dynamic>,
-            )
-          : null;
-      final CommunityRiskSignal? risk =
-          CommunityRiskSignal.fromApi(map['sinalRisco'] as String?);
-      _lastLoadedFromFallback = false;
-      return CommunitySendResult(
-        message: msg,
-        autoReply: autoReply,
-        riskSignal: risk,
-      );
-    } catch (_) {
-      _lastLoadedFromFallback = true;
-      return _sendMessageLocally(
+    if (isDemoMode) {
+      return _sendMessageDemo(
         roomSlug: roomSlug,
         nickname: nickname.trim(),
         text: text.trim(),
       );
     }
+    final dynamic data = await _apiClient.post(
+      '/rodas/$roomSlug/mensagens',
+      body: <String, dynamic>{
+        'apelido': nickname.trim(),
+        'texto': text.trim(),
+      },
+    );
+    final Map<String, dynamic> map = data as Map<String, dynamic>;
+    final CommunityMessageModel msg = CommunityMessageModel.fromJson(
+      map['mensagem'] as Map<String, dynamic>,
+      isMine: true,
+    );
+    final CommunityMessageModel? autoReply = map['respostaAutomatica'] != null
+        ? CommunityMessageModel.fromJson(
+            map['respostaAutomatica'] as Map<String, dynamic>,
+          )
+        : null;
+    final CommunityRiskSignal? risk =
+        CommunityRiskSignal.fromApi(map['sinalRisco'] as String?);
+    return CommunitySendResult(
+      message: msg,
+      autoReply: autoReply,
+      riskSignal: risk,
+    );
   }
 
-  CommunitySendResult _sendMessageLocally({
+  CommunitySendResult _sendMessageDemo({
     required String roomSlug,
     required String nickname,
     required String text,
@@ -273,7 +237,7 @@ class CommunityRepository {
     final DateTime now = DateTime.now();
     final CommunityRiskSignal? risk = CommunitySafetyGuard.detectRisk(text);
     final CommunityMessageModel msg = CommunityMessageModel(
-      id: 'local-msg-${_localSeq++}',
+      id: 'demo-msg-${_demoSeq++}',
       roomSlug: roomSlug,
       author: nickname,
       isModeration: false,
@@ -287,7 +251,7 @@ class CommunityRepository {
     CommunityMessageModel? autoReply;
     if (risk == CommunityRiskSignal.perigoAgora) {
       autoReply = CommunityMessageModel(
-        id: 'local-mod-${_localSeq++}',
+        id: 'demo-mod-${_demoSeq++}',
         roomSlug: roomSlug,
         author: 'Moderação',
         isModeration: true,
@@ -296,12 +260,12 @@ class CommunityRepository {
         supportsCount: 0,
         createdAt: now.add(const Duration(seconds: 1)),
       );
-      _localRiskAlerts.insert(
+      _demoRiskAlerts.insert(
         0,
         ModerationRiskAlertModel(
           messageId: msg.id,
           roomSlug: roomSlug,
-          roomName: _roomNameFor(roomSlug),
+          roomName: _demoRoomNameFor(roomSlug),
           riskSignal: risk!,
           text:
               'Uma mensagem com sinal de perigo imediato recebeu a orientação do 190. Acompanhe a conversa.',
@@ -310,7 +274,7 @@ class CommunityRepository {
       );
     } else if (risk == CommunityRiskSignal.riscoVida) {
       autoReply = CommunityMessageModel(
-        id: 'local-mod-${_localSeq++}',
+        id: 'demo-mod-${_demoSeq++}',
         roomSlug: roomSlug,
         author: 'Moderação',
         isModeration: true,
@@ -319,12 +283,12 @@ class CommunityRepository {
         supportsCount: 0,
         createdAt: now.add(const Duration(seconds: 1)),
       );
-      _localRiskAlerts.insert(
+      _demoRiskAlerts.insert(
         0,
         ModerationRiskAlertModel(
           messageId: msg.id,
           roomSlug: roomSlug,
-          roomName: _roomNameFor(roomSlug),
+          roomName: _demoRoomNameFor(roomSlug),
           riskSignal: risk!,
           text:
               'Uma mensagem com sinal de risco à vida recebeu a resposta automática com o 188 (CVV). Acompanhe a conversa com acolhimento.',
@@ -333,7 +297,7 @@ class CommunityRepository {
       );
     }
 
-    _localRooms = _localRooms.map<CommunityRoomModel>((CommunityRoomModel r) {
+    _demoRooms = _demoRooms.map<CommunityRoomModel>((CommunityRoomModel r) {
       if (r.slug != roomSlug) return r;
       return r.copyWith(
         messages: <CommunityMessageModel>[
@@ -353,19 +317,21 @@ class CommunityRepository {
 
   /// Registra reação "💜 Apoiar" em uma mensagem.
   Future<void> supportMessage(String messageId) async {
-    try {
-      await _apiClient.post('/rodas/mensagens/$messageId/apoiar');
-    } catch (_) {
-      _localRooms = _localRooms.map<CommunityRoomModel>((CommunityRoomModel r) {
+    if (isDemoMode) {
+      _demoRooms = _demoRooms.map<CommunityRoomModel>((CommunityRoomModel r) {
         return r.copyWith(
-          messages: r.messages.map<CommunityMessageModel>(
-            (CommunityMessageModel m) => m.id == messageId
-                ? m.copyWith(supportsCount: m.supportsCount + 1)
-                : m,
-          ).toList(),
+          messages: r.messages
+              .map<CommunityMessageModel>(
+                (CommunityMessageModel m) => m.id == messageId
+                    ? m.copyWith(supportsCount: m.supportsCount + 1)
+                    : m,
+              )
+              .toList(),
         );
       }).toList();
+      return;
     }
+    await _apiClient.post('/rodas/mensagens/$messageId/apoiar');
   }
 
   /// Envia denúncia de mensagem para a fila de moderação.
@@ -373,63 +339,62 @@ class CommunityRepository {
     required CommunityMessageModel message,
     required String reason,
   }) async {
-    try {
-      await _apiClient.post(
-        '/rodas/mensagens/${message.id}/denunciar',
-        body: <String, dynamic>{'motivo': reason},
-      );
-    } catch (_) {
-      _localReports.insert(
+    if (isDemoMode) {
+      _demoReports.insert(
         0,
         ModerationReportModel(
-          id: 'local-rep-${_localSeq++}',
+          id: 'demo-rep-${_demoSeq++}',
           messageId: message.id,
           roomSlug: message.roomSlug,
-          roomName: _roomNameFor(message.roomSlug),
+          roomName: _demoRoomNameFor(message.roomSlug),
           nickname: message.author,
           reason: reason,
           text: message.text,
           createdAt: DateTime.now(),
         ),
       );
+      return;
     }
+    await _apiClient.post(
+      '/rodas/mensagens/${message.id}/denunciar',
+      body: <String, dynamic>{'motivo': reason},
+    );
   }
 
   /// Carrega o painel de moderação e turnos da voluntária (US-10.3 + US-10.4).
   Future<ModerationDashboardModel> fetchModerationDashboard() async {
-    try {
-      final dynamic data =
-          await _apiClient.get('/rodas/moderacao', authenticated: true);
-      final Map<String, dynamic> map = data as Map<String, dynamic>;
-      final List<ModerationRiskAlertModel> alerts =
-          ((map['alertasRisco'] as List<dynamic>?) ?? const <dynamic>[])
-              .cast<Map<String, dynamic>>()
-              .map<ModerationRiskAlertModel>(ModerationRiskAlertModel.fromJson)
-              .toList();
-      final List<ModerationReportModel> reports =
-          ((map['denuncias'] as List<dynamic>?) ?? const <dynamic>[])
-              .cast<Map<String, dynamic>>()
-              .map<ModerationReportModel>(ModerationReportModel.fromJson)
-              .toList();
-      final List<ModerationShiftModel> shifts =
-          ((map['turnos'] as List<dynamic>?) ?? const <dynamic>[])
-              .cast<Map<String, dynamic>>()
-              .map<ModerationShiftModel>(ModerationShiftModel.fromJson)
-              .toList();
+    if (isDemoMode) {
       return ModerationDashboardModel(
-        riskAlerts: alerts,
-        reports: reports,
-        shifts: shifts,
-        isLocalFallback: false,
-      );
-    } catch (_) {
-      return ModerationDashboardModel(
-        riskAlerts: List<ModerationRiskAlertModel>.of(_localRiskAlerts),
-        reports: List<ModerationReportModel>.of(_localReports),
-        shifts: List<ModerationShiftModel>.of(_localShifts),
+        riskAlerts: List<ModerationRiskAlertModel>.of(_demoRiskAlerts),
+        reports: List<ModerationReportModel>.of(_demoReports),
+        shifts: List<ModerationShiftModel>.of(_demoShifts),
         isLocalFallback: true,
       );
     }
+    final dynamic data =
+        await _apiClient.get('/rodas/moderacao', authenticated: true);
+    final Map<String, dynamic> map = data as Map<String, dynamic>;
+    final List<ModerationRiskAlertModel> alerts =
+        ((map['alertasRisco'] as List<dynamic>?) ?? const <dynamic>[])
+            .cast<Map<String, dynamic>>()
+            .map<ModerationRiskAlertModel>(ModerationRiskAlertModel.fromJson)
+            .toList();
+    final List<ModerationReportModel> reports =
+        ((map['denuncias'] as List<dynamic>?) ?? const <dynamic>[])
+            .cast<Map<String, dynamic>>()
+            .map<ModerationReportModel>(ModerationReportModel.fromJson)
+            .toList();
+    final List<ModerationShiftModel> shifts =
+        ((map['turnos'] as List<dynamic>?) ?? const <dynamic>[])
+            .cast<Map<String, dynamic>>()
+            .map<ModerationShiftModel>(ModerationShiftModel.fromJson)
+            .toList();
+    return ModerationDashboardModel(
+      riskAlerts: alerts,
+      reports: reports,
+      shifts: shifts,
+      isLocalFallback: false,
+    );
   }
 
   /// Registra decisão de moderação sobre uma denúncia (`REMOVER`, `BLOQUEAR`, `MANTER`).
@@ -437,40 +402,39 @@ class CommunityRepository {
     required String reportId,
     required String decision,
   }) async {
-    try {
-      final dynamic data = await _apiClient.post(
-        '/rodas/moderacao/denuncias/$reportId/decisao',
-        body: <String, dynamic>{'decisao': decision},
-        authenticated: true,
-      );
-      return ModerationReportModel.fromJson(data as Map<String, dynamic>);
-    } catch (_) {
+    if (isDemoMode) {
       ModerationReportModel? updated;
-      _localReports =
-          _localReports.map<ModerationReportModel>((ModerationReportModel r) {
+      _demoReports =
+          _demoReports.map<ModerationReportModel>((ModerationReportModel r) {
         if (r.id != reportId) return r;
         updated = r.copyWith(decision: decision);
         if (decision == 'REMOVER' || decision == 'BLOQUEAR') {
-          _removeLocalMessage(r.messageId);
+          _removeDemoMessage(r.messageId);
         }
         return updated!;
       }).toList();
       return updated;
     }
+    final dynamic data = await _apiClient.post(
+      '/rodas/moderacao/denuncias/$reportId/decisao',
+      body: <String, dynamic>{'decisao': decision},
+      authenticated: true,
+    );
+    return ModerationReportModel.fromJson(data as Map<String, dynamic>);
   }
 
   /// Marca um alerta de risco como acompanhado pela moderação.
   Future<void> acknowledgeRiskAlert(String messageId) async {
-    try {
-      await _apiClient.post(
-        '/rodas/moderacao/alertas/$messageId/acompanhado',
-        authenticated: true,
-      );
-    } catch (_) {
-      _localRiskAlerts.removeWhere(
+    if (isDemoMode) {
+      _demoRiskAlerts.removeWhere(
         (ModerationRiskAlertModel a) => a.messageId == messageId,
       );
+      return;
     }
+    await _apiClient.post(
+      '/rodas/moderacao/alertas/$messageId/acompanhado',
+      authenticated: true,
+    );
   }
 
   /// Publica resposta oficial como "Moderação Elas por Elas".
@@ -478,15 +442,9 @@ class CommunityRepository {
     required String roomSlug,
     required String text,
   }) async {
-    try {
-      await _apiClient.post(
-        '/rodas/$roomSlug/moderacao/responder',
-        body: <String, dynamic>{'texto': text.trim()},
-        authenticated: true,
-      );
-    } catch (_) {
+    if (isDemoMode) {
       final CommunityMessageModel modMsg = CommunityMessageModel(
-        id: 'local-mod-${_localSeq++}',
+        id: 'demo-mod-${_demoSeq++}',
         roomSlug: roomSlug,
         author: 'Moderação',
         isModeration: true,
@@ -494,29 +452,28 @@ class CommunityRepository {
         supportsCount: 0,
         createdAt: DateTime.now(),
       );
-      _localRooms = _localRooms.map<CommunityRoomModel>((CommunityRoomModel r) {
+      _demoRooms = _demoRooms.map<CommunityRoomModel>((CommunityRoomModel r) {
         if (r.slug != roomSlug) return r;
         return r.copyWith(
           messages: <CommunityMessageModel>[...r.messages, modMsg],
         );
       }).toList();
+      return;
     }
+    await _apiClient.post(
+      '/rodas/$roomSlug/moderacao/responder',
+      body: <String, dynamic>{'texto': text.trim()},
+      authenticated: true,
+    );
   }
 
   /// Alterna a inscrição da voluntária em um turno semanal de moderação (US-10.4).
   Future<ModerationShiftModel?> toggleShift(String shiftId) async {
-    try {
-      final dynamic data = await _apiClient.post(
-        '/rodas/moderacao/turnos/$shiftId/alternar',
-        authenticated: true,
-      );
-      return ModerationShiftModel.fromJson(data as Map<String, dynamic>);
-    } catch (_) {
+    if (isDemoMode) {
       ModerationShiftModel? updated;
-      _localShifts =
-          _localShifts.map<ModerationShiftModel>((ModerationShiftModel s) {
-        if (s.id != shiftId) return s;
-        if (s.isFull) return s;
+      _demoShifts =
+          _demoShifts.map<ModerationShiftModel>((ModerationShiftModel s) {
+        if (s.id != shiftId || s.isFull) return s;
         final bool nextMine = !s.isMine;
         updated = s.copyWith(
           isMine: nextMine,
@@ -526,10 +483,15 @@ class CommunityRepository {
       }).toList();
       return updated;
     }
+    final dynamic data = await _apiClient.post(
+      '/rodas/moderacao/turnos/$shiftId/alternar',
+      authenticated: true,
+    );
+    return ModerationShiftModel.fromJson(data as Map<String, dynamic>);
   }
 
-  void _removeLocalMessage(String messageId) {
-    _localRooms = _localRooms.map<CommunityRoomModel>((CommunityRoomModel r) {
+  void _removeDemoMessage(String messageId) {
+    _demoRooms = _demoRooms.map<CommunityRoomModel>((CommunityRoomModel r) {
       return r.copyWith(
         messages: r.messages
             .where((CommunityMessageModel m) => m.id != messageId)
@@ -538,8 +500,8 @@ class CommunityRepository {
     }).toList();
   }
 
-  String _roomNameFor(String slug) {
-    for (final CommunityRoomModel r in _localRooms) {
+  String _demoRoomNameFor(String slug) {
+    for (final CommunityRoomModel r in _demoRooms) {
       if (r.slug == slug) return r.name;
     }
     return slug;

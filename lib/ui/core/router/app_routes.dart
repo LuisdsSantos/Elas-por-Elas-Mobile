@@ -9,6 +9,7 @@ class AppRoutes {
   static const String meuApoio = '/meu-apoio';
   static const String triagem = '/triagem';
   static const String login = '/login';
+  static const String redefinirSenha = '/redefinir-senha';
   static const String cadastroUsuaria = '/cadastro';
   static const String cadastroVoluntaria = '/cadastro-voluntaria';
   static const String painelVoluntaria = '/painel-voluntaria';

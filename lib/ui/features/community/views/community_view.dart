@@ -9,6 +9,7 @@ import '../../../../domain/services/community_safety_guard.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/error_retry_view.dart';
 import '../../../core/widgets/quick_exit_button.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../view_models/community_view_model.dart';
@@ -431,7 +432,20 @@ class _CommunityViewState extends State<CommunityView> {
           ),
         ),
 
-        // Alerta de PII bloqueada ou risco 190/188
+        // Badge explícito quando em modo de demonstração
+        if (_viewModel.isDemoMode)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(14, 10, 14, 0),
+            child: StatusBanner(
+              key: Key('community_demo_banner'),
+              type: StatusBannerType.info,
+              title: 'Modo de demonstração',
+              message:
+                  'As mensagens e denúncias abaixo são simuladas localmente neste dispositivo.',
+            ),
+          ),
+
+        // Alerta de PII bloqueada, confirmação, falha de entrega ou risco 190/188
         if (_viewModel.bannerMessage != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
@@ -439,12 +453,19 @@ class _CommunityViewState extends State<CommunityView> {
               liveRegion: true,
               child: StatusBanner(
                 key: const Key('community_alert_banner'),
-                type: _viewModel.activeRiskSignal != null
-                    ? StatusBannerType.error
-                    : StatusBannerType.warning,
+                type: switch (_viewModel.bannerSeverity) {
+                  CommunityBannerSeverity.error => StatusBannerType.error,
+                  CommunityBannerSeverity.success => StatusBannerType.success,
+                  CommunityBannerSeverity.info => StatusBannerType.info,
+                  CommunityBannerSeverity.warning => StatusBannerType.warning,
+                },
                 title: _viewModel.activeRiskSignal != null
                     ? 'Apoio imediato disponível'
-                    : 'Aviso de segurança',
+                    : switch (_viewModel.bannerSeverity) {
+                        CommunityBannerSeverity.error => 'Falha na entrega',
+                        CommunityBannerSeverity.success => 'Confirmado',
+                        _ => 'Aviso de segurança',
+                      },
                 message: _viewModel.bannerMessage,
                 action: Wrap(
                   spacing: 8,
@@ -479,11 +500,17 @@ class _CommunityViewState extends State<CommunityView> {
             ),
           ),
 
-        // Lista de mensagens
+        // Lista de mensagens ou estado de erro de conexão
         Expanded(
           child: _viewModel.isLoading && room == null
               ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
+              : _viewModel.loadError != null && room == null
+                  ? ErrorRetryView(
+                      key: const Key('community_load_error'),
+                      message: _viewModel.loadError!,
+                      onRetry: _viewModel.loadRooms,
+                    )
+                  : RefreshIndicator(
                   onRefresh: _viewModel.loadRooms,
                   child: ListView.builder(
                     controller: _scrollController,

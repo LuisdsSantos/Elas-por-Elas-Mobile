@@ -42,6 +42,7 @@ class VolunteerPanelViewModel extends ChangeNotifier {
   String? _availabilityError;
   String? _saveSuccessMessage;
   String? _moderationFeedback;
+  String? _moderationError;
 
   ProfissionalModel? get profile => _profile;
   ModerationDashboardModel? get moderation => _moderation;
@@ -53,6 +54,7 @@ class VolunteerPanelViewModel extends ChangeNotifier {
   String? get availabilityError => _availabilityError;
   String? get saveSuccessMessage => _saveSuccessMessage;
   String? get moderationFeedback => _moderationFeedback;
+  String? get moderationError => _moderationError;
 
   /// Checklist de 5 critérios idêntico a `itensPerfil()` em `js/painel.js`.
   List<ProfileChecklistItem> get checklist {
@@ -154,7 +156,15 @@ class VolunteerPanelViewModel extends ChangeNotifier {
 
   Future<void> loadModeration() async {
     if (_communityRepository == null) return;
-    _moderation = await _communityRepository.fetchModerationDashboard();
+    _moderationError = null;
+    try {
+      _moderation = await _communityRepository.fetchModerationDashboard();
+    } on ApiException catch (e) {
+      _moderationError = e.displayMessage;
+    } catch (_) {
+      _moderationError =
+          'Não foi possível carregar os dados de moderação agora.';
+    }
     notifyListeners();
   }
 
@@ -162,6 +172,7 @@ class VolunteerPanelViewModel extends ChangeNotifier {
     if (_communityRepository == null || _isModerating) return;
     _isModerating = true;
     _moderationFeedback = null;
+    _moderationError = null;
     notifyListeners();
     try {
       await _communityRepository.decideReport(
@@ -170,6 +181,10 @@ class VolunteerPanelViewModel extends ChangeNotifier {
       );
       _moderation = await _communityRepository.fetchModerationDashboard();
       _moderationFeedback = 'Decisão registrada na fila de moderação.';
+    } on ApiException catch (e) {
+      _moderationError = 'Falha ao registrar decisão: ${e.displayMessage}';
+    } catch (_) {
+      _moderationError = 'Não foi possível registrar a decisão agora.';
     } finally {
       _isModerating = false;
       notifyListeners();
@@ -179,11 +194,16 @@ class VolunteerPanelViewModel extends ChangeNotifier {
   Future<void> acknowledgeRiskAlert(String messageId) async {
     if (_communityRepository == null || _isModerating) return;
     _isModerating = true;
+    _moderationError = null;
     notifyListeners();
     try {
       await _communityRepository.acknowledgeRiskAlert(messageId);
       _moderation = await _communityRepository.fetchModerationDashboard();
       _moderationFeedback = 'Alerta marcado como acompanhado.';
+    } on ApiException catch (e) {
+      _moderationError = 'Falha ao atualizar alerta: ${e.displayMessage}';
+    } catch (_) {
+      _moderationError = 'Não foi possível atualizar o alerta agora.';
     } finally {
       _isModerating = false;
       notifyListeners();
@@ -199,6 +219,7 @@ class VolunteerPanelViewModel extends ChangeNotifier {
     }
     _isModerating = true;
     _moderationFeedback = null;
+    _moderationError = null;
     notifyListeners();
     try {
       await _communityRepository.replyAsModeration(
@@ -207,6 +228,12 @@ class VolunteerPanelViewModel extends ChangeNotifier {
       );
       _moderationFeedback = 'Mensagem publicada como Moderação na roda.';
       return true;
+    } on ApiException catch (e) {
+      _moderationError = 'Mensagem não enviada: ${e.displayMessage}';
+      return false;
+    } catch (_) {
+      _moderationError = 'Não foi possível publicar na roda agora.';
+      return false;
     } finally {
       _isModerating = false;
       notifyListeners();
@@ -217,10 +244,15 @@ class VolunteerPanelViewModel extends ChangeNotifier {
     if (_communityRepository == null || _isModerating) return;
     _isModerating = true;
     _moderationFeedback = null;
+    _moderationError = null;
     notifyListeners();
     try {
       await _communityRepository.toggleShift(shiftId);
       _moderation = await _communityRepository.fetchModerationDashboard();
+    } on ApiException catch (e) {
+      _moderationError = 'Não foi possível atualizar o turno: ${e.displayMessage}';
+    } catch (_) {
+      _moderationError = 'Não foi possível atualizar o turno agora.';
     } finally {
       _isModerating = false;
       notifyListeners();

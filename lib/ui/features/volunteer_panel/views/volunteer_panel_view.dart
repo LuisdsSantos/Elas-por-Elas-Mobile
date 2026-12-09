@@ -794,6 +794,20 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
           ),
           const SizedBox(height: 14),
 
+          if (_viewModel.moderationError != null) ...<Widget>[
+            StatusBanner(
+              key: const Key('vol_mod_error_banner'),
+              type: StatusBannerType.error,
+              title: 'Moderação indisponível',
+              message: _viewModel.moderationError,
+              action: TextButton(
+                onPressed: _viewModel.loadModeration,
+                child: const Text('Tentar novamente'),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
+
           if (_viewModel.moderationFeedback != null) ...<Widget>[
             StatusBanner(
               type: StatusBannerType.success,

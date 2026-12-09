@@ -1,0 +1,5 @@
+# Copie este arquivo para android/key.properties (ignorado pelo Git) e preencha com seu keystore real.
+storePassword=TROQUE_PELA_SENHA_DO_KEYSTORE
+keyPassword=TROQUE_PELA_SENHA_DA_CHAVE
+keyAlias=elas-release
+storeFile=/caminho/absoluto/fora-do-git/elas-por-elas-release.jks

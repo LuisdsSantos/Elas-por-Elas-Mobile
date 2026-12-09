@@ -180,5 +180,23 @@ class AuthRepository {
     return 'Se existir uma conta com este e-mail, enviaremos as instruções de recuperação.';
   }
 
+  /// Redefine a senha usando token de uso único recebido por e-mail (`POST /api/v1/auth/redefinir-senha`).
+  Future<String> resetPassword({
+    required String token,
+    required String novaSenha,
+  }) async {
+    final dynamic data = await _apiClient.post(
+      '/auth/redefinir-senha',
+      body: <String, dynamic>{
+        'token': token.trim(),
+        'novaSenha': novaSenha,
+      },
+    );
+    if (data is Map<String, dynamic> && data['mensagem'] is String) {
+      return data['mensagem'] as String;
+    }
+    return 'Senha redefinida com sucesso.';
+  }
+
   Future<void> logout() => _sessionRepository.clearSession();
 }
