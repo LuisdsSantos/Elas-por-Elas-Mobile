@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 import 'core/config/app_config.dart';
+import 'data/repositories/admin_units_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/my_support_repository.dart';
 import 'data/repositories/session_repository.dart';
@@ -55,6 +56,7 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
   late final MySupportRepository _mySupportRepository;
   late final VolunteerProfileRepository _volunteerProfileRepository;
   late final SupportNetworkRepository _supportNetworkRepository;
+  late final AdminUnitsRepository _adminUnitsRepository;
   late final SafetyController _safetyController;
   late final GoRouter _router;
 
@@ -91,6 +93,11 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
     _supportNetworkRepository = SupportNetworkRepository(
       apiClient: _apiClient,
       cacheService: widget.cacheService,
+    );
+
+    _adminUnitsRepository = AdminUnitsRepository(
+      apiClient: _apiClient,
+      supportNetworkRepository: _supportNetworkRepository,
     );
 
     _safetyController = SafetyController(
@@ -148,6 +155,7 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
         Provider<SupportNetworkRepository>.value(
           value: _supportNetworkRepository,
         ),
+        Provider<AdminUnitsRepository>.value(value: _adminUnitsRepository),
         Provider<ExternalLauncherService>.value(value: widget.launcherService),
         Provider<OsrmRoutingService>.value(value: _routingService),
         Provider<LocationService>.value(value: widget.locationService),

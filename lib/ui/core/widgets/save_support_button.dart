@@ -69,9 +69,9 @@ class SaveSupportButton extends StatelessWidget {
       onPressed: busy ? null : () => _onTap(context),
       style: OutlinedButton.styleFrom(
         backgroundColor: saved ? AppColors.coralSoft : Colors.transparent,
-        foregroundColor: saved ? AppColors.coralDark : AppColors.roxoEscuro,
+        foregroundColor: saved ? AppColors.marrom : AppColors.roxoEscuro,
         side: BorderSide(
-          color: saved ? AppColors.coral : AppColors.roxo,
+          color: saved ? AppColors.coralDark : AppColors.roxo,
           width: 1.5,
         ),
       ),

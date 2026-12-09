@@ -273,7 +273,7 @@ class _MapViewState extends State<MapView> {
                               ),
                               if (_viewModel.searchQuery.isNotEmpty)
                                 IconButton(
-                                  visualDensity: VisualDensity.compact,
+                                  tooltip: 'Limpar busca',
                                   onPressed: () {
                                     _searchController.clear();
                                     _viewModel.setSearchQuery('');
@@ -580,30 +580,37 @@ class _QuickMapActionButton extends StatelessWidget {
     final Color fg = active
         ? AppColors.branco
         : accent
-            ? AppColors.coralDark
+            ? AppColors.marrom
             : AppColors.roxoEscuro;
 
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
+    return Semantics(
+      button: true,
+      selected: active,
+      child: Material(
+        color: bg,
         borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(icon, size: 16, color: fg),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: fg,
-                      fontWeight: FontWeight.w700,
-                    ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(icon, size: 16, color: fg),
+                  const SizedBox(width: 5),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: fg,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

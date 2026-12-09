@@ -237,6 +237,7 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
                     const SizedBox(width: 10),
                     Expanded(child: Text(guide.title, style: text.titleLarge)),
                     IconButton(
+                      tooltip: 'Fechar guia',
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -431,6 +432,7 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
                     child: LinearProgressIndicator(
                       value: pct / 100.0,
                       minHeight: 8,
+                      semanticsLabel: 'Completude do perfil',
                       backgroundColor: AppColors.lilasClaro,
                       valueColor: AlwaysStoppedAnimation<Color>(
                         pct == 100 ? AppColors.sucesso : AppColors.roxoEscuro,
@@ -440,29 +442,34 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
                   const SizedBox(height: 12),
                   for (final ProfileChecklistItem item
                       in _viewModel.checklist) ...<Widget>[
-                    Row(
-                      children: <Widget>[
-                        Icon(
-                          item.completed
-                              ? Icons.check_circle_rounded
-                              : Icons.radio_button_unchecked_rounded,
-                          size: 18,
-                          color: item.completed
-                              ? AppColors.sucesso
-                              : AppColors.cinzaLinha,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            item.label,
-                            style: text.bodyMedium?.copyWith(
-                              color: item.completed
-                                  ? AppColors.textoSuave
-                                  : AppColors.texto,
+                    Semantics(
+                      label:
+                          '${item.label}, ${item.completed ? 'concluído' : 'pendente'}',
+                      excludeSemantics: true,
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            item.completed
+                                ? Icons.check_circle_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            size: 18,
+                            color: item.completed
+                                ? AppColors.sucesso
+                                : AppColors.cinzaLinha,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              item.label,
+                              style: text.bodyMedium?.copyWith(
+                                color: item.completed
+                                    ? AppColors.textoSuave
+                                    : AppColors.texto,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 6),
                   ],
@@ -497,10 +504,16 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
           ),
           const SizedBox(height: 8),
         ],
-        VolunteerCard(
-          volunteer: _buildPreviewModel(profile),
-          showSaveButton: false,
-          onViewProfile: () {},
+        Semantics(
+          label: 'Prévia visual do seu cartão na rede de voluntárias',
+          excludeSemantics: true,
+          child: AbsorbPointer(
+            child: VolunteerCard(
+              volunteer: _buildPreviewModel(profile),
+              showSaveButton: false,
+              onViewProfile: () {},
+            ),
+          ),
         ),
         const SizedBox(height: 20),
 
@@ -556,7 +569,6 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
         const SizedBox(height: 6),
         for (final MapEntry<String, String> srv in editableServices)
           CheckboxListTile(
-            dense: true,
             contentPadding: EdgeInsets.zero,
             title: Text(srv.value),
             value: _selectedServices.contains(srv.key),

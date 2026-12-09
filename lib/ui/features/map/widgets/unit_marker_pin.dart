@@ -36,47 +36,52 @@ class UnitMarkerPin extends StatelessWidget {
 
     return Semantics(
       button: true,
+      selected: selected,
       label: label,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.branco,
-                  width: selected ? 3.2 : 2.2,
-                ),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.black.withAlpha(selected ? 95 : 65),
-                    blurRadius: selected ? 10 : 6,
-                    offset: const Offset(0, 3),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.branco,
+                    width: selected ? 3.2 : 2.2,
                   ),
-                ],
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withAlpha(selected ? 95 : 65),
+                      blurRadius: selected ? 10 : 6,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  iconForUnitCategory(category),
+                  color: AppColors.branco,
+                  size: selected ? 22 : 18,
+                ),
               ),
-              child: Icon(
-                iconForUnitCategory(category),
-                color: AppColors.branco,
-                size: selected ? 22 : 18,
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.branco, width: 1.5),
+                ),
               ),
-            ),
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.branco, width: 1.5),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

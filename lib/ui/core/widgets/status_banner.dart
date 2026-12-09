@@ -45,6 +45,7 @@ class StatusBanner extends StatelessWidget {
     };
 
     return Semantics(
+      container: true,
       liveRegion: true,
       child: Container(
         width: double.infinity,

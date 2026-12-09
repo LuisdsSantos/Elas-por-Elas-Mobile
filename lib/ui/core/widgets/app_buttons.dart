@@ -58,7 +58,7 @@ class AppCoralButton extends StatelessWidget {
       icon: icon,
       isLoading: isLoading,
       fullWidth: fullWidth,
-      backgroundColor: AppColors.coral,
+      backgroundColor: AppColors.coralDark,
       foregroundColor: AppColors.branco,
     );
   }
@@ -89,7 +89,7 @@ class AppPrimaryButton extends StatelessWidget {
       icon: icon,
       isLoading: isLoading,
       fullWidth: fullWidth,
-      backgroundColor: AppColors.roxo,
+      backgroundColor: AppColors.catCentroReferencia,
       foregroundColor: AppColors.branco,
     );
   }
@@ -157,12 +157,15 @@ class _BaseElevatedButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget content = isLoading
-        ? SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.4,
-              color: foregroundColor,
+        ? Semantics(
+            label: '$label, carregando',
+            child: SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                color: foregroundColor,
+              ),
             ),
           )
         : icon == null

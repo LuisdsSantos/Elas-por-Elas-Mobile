@@ -18,43 +18,41 @@ class QuickExitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      excludeSemantics: true,
       label: 'Saída rápida: esconder o aplicativo e limpar sessão agora',
-      child: Tooltip(
-        message: 'Saída rápida',
-        child: Material(
-          color: AppColors.coralSoft,
+      child: Material(
+        color: AppColors.coralSoft,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          key: const Key('quick_exit_button'),
           borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            key: const Key('quick_exit_button'),
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => context.read<SafetyController>().triggerQuickExit(),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact ? 10 : 12,
-                  vertical: 8,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.exit_to_app_rounded,
-                      size: 18,
-                      color: AppColors.marrom,
+          onTap: () => context.read<SafetyController>().triggerQuickExit(),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 12 : 14,
+                vertical: 10,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const Icon(
+                    Icons.exit_to_app_rounded,
+                    size: 18,
+                    color: AppColors.marrom,
+                  ),
+                  if (!compact) ...<Widget>[
+                    const SizedBox(width: 6),
+                    Text(
+                      'Saída rápida',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: AppColors.marrom,
+                            fontWeight: FontWeight.w700,
+                          ),
                     ),
-                    if (!compact) ...[
-                      const SizedBox(width: 6),
-                      Text(
-                        'Saída rápida',
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              color: AppColors.marrom,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
             ),
           ),

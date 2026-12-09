@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../data/repositories/session_repository.dart';
 import '../../../domain/models/user_role.dart';
 import '../../features/about/views/about_view.dart';
+import '../../features/admin_panel/views/admin_panel_view.dart';
 import '../../features/auth/views/login_view.dart';
 import '../../features/auth/views/register_user_view.dart';
 import '../../features/auth/views/register_volunteer_view.dart';
@@ -11,7 +12,6 @@ import '../../features/home/views/home_view.dart';
 import '../../features/map/views/map_view.dart';
 import '../../features/my_support/views/my_support_view.dart';
 import '../../features/onboarding/views/onboarding_view.dart';
-import '../../features/shell/feature_placeholder_view.dart';
 import '../../features/triage/views/triage_view.dart';
 import '../../features/volunteer_panel/views/volunteer_panel_view.dart';
 import '../../features/volunteers/views/volunteers_view.dart';
@@ -205,13 +205,7 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.painelAdmin,
           builder: (BuildContext context, GoRouterState state) =>
-              const FeaturePlaceholderView(
-            title: 'Painel administrativo',
-            subtitle:
-                'Gestão de pontos de apoio com Map Picker interativo (Sprint 5 · EP-09).',
-            icon: Icons.admin_panel_settings_outlined,
-            standalone: true,
-          ),
+              const AdminPanelView(),
         ),
         GoRoute(
           path: AppRoutes.quemSomos,

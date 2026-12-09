@@ -35,7 +35,7 @@ class _SupportResultCardState extends State<SupportResultCard> {
     final ExternalLauncherService launcher =
         context.read<ExternalLauncherService>();
     final Color badgeColor =
-        item.isUnit ? AppColors.roxoEscuro : AppColors.coralDark;
+        item.isUnit ? AppColors.roxoEscuro : AppColors.marrom;
     final Color badgeBg =
         item.isUnit ? AppColors.lilasClaro : AppColors.coralSoft;
 
@@ -150,29 +150,36 @@ class _SupportResultCardState extends State<SupportResultCard> {
               ),
             ],
             const SizedBox(height: 8),
-            InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => setState(() => _expanded = !_expanded),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      _expanded ? 'Ocultar detalhes' : 'Ver detalhes',
-                      style: text.labelMedium?.copyWith(
-                        color: AppColors.roxoEscuro,
-                        fontWeight: FontWeight.w700,
-                      ),
+            Semantics(
+              button: true,
+              expanded: _expanded,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          _expanded ? 'Ocultar detalhes' : 'Ver detalhes',
+                          style: text.labelMedium?.copyWith(
+                            color: AppColors.roxoEscuro,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Icon(
+                          _expanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          size: 18,
+                          color: AppColors.roxoEscuro,
+                        ),
+                      ],
                     ),
-                    Icon(
-                      _expanded
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
-                      size: 18,
-                      color: AppColors.roxoEscuro,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -54,19 +54,25 @@ class _PrivacyShieldWrapperState extends State<PrivacyShieldWrapper>
 
   @override
   Widget build(BuildContext context) {
+    final bool shielding = widget.enabled && _obscured;
     return Stack(
-      children: [
-        widget.child,
-        if (widget.enabled && _obscured)
+      children: <Widget>[
+        ExcludeSemantics(
+          excluding: shielding,
+          child: widget.child,
+        ),
+        if (shielding)
           const Positioned.fill(
             key: Key('privacy_shield_overlay'),
-            child: ColoredBox(
-              color: Color(0xFFF5F5F7),
-              child: Center(
-                child: Icon(
-                  Icons.calculate_outlined,
-                  size: 56,
-                  color: Color(0xFFBDBDBD),
+            child: BlockSemantics(
+              child: ColoredBox(
+                color: Color(0xFFF5F5F7),
+                child: Center(
+                  child: Icon(
+                    Icons.calculate_outlined,
+                    size: 56,
+                    color: Color(0xFFBDBDBD),
+                  ),
                 ),
               ),
             ),

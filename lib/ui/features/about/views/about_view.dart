@@ -27,11 +27,11 @@ class _AboutViewState extends State<AboutView> {
   ];
 
   static const List<Color> _teamColors = <Color>[
-    AppColors.coral,
-    AppColors.roxo,
-    AppColors.roxoEscuro,
     AppColors.coralDark,
     AppColors.catCentroReferencia,
+    AppColors.roxoEscuro,
+    AppColors.marrom,
+    AppColors.catDefensoria,
   ];
 
   static const List<_FaqEntry> _faqs = <_FaqEntry>[
@@ -197,14 +197,16 @@ class _AboutViewState extends State<AboutView> {
             children: <Widget>[
               for (int i = 0; i < _team.length; i++)
                 Chip(
-                  avatar: CircleAvatar(
-                    backgroundColor: _teamColors[i % _teamColors.length],
-                    child: Text(
-                      _initials(_team[i]),
-                      style: const TextStyle(
-                        color: AppColors.branco,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                  avatar: ExcludeSemantics(
+                    child: CircleAvatar(
+                      backgroundColor: _teamColors[i % _teamColors.length],
+                      child: Text(
+                        _initials(_team[i]),
+                        style: const TextStyle(
+                          color: AppColors.branco,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -269,45 +271,49 @@ class _FaqAccordionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.branco,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isOpen ? AppColors.roxoEscuro : AppColors.roxoClaro,
+    return Semantics(
+      button: true,
+      expanded: isOpen,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.branco,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isOpen ? AppColors.roxoEscuro : AppColors.roxoClaro,
+          ),
         ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onToggle,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      entry.question,
-                      style: text.titleSmall?.copyWith(
-                        color: AppColors.roxoEscuro,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onToggle,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        entry.question,
+                        style: text.titleSmall?.copyWith(
+                          color: AppColors.roxoEscuro,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(
-                    isOpen
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.roxoEscuro,
-                  ),
+                    Icon(
+                      isOpen
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      color: AppColors.roxoEscuro,
+                    ),
+                  ],
+                ),
+                if (isOpen) ...<Widget>[
+                  const SizedBox(height: 8),
+                  Text(entry.answer, style: text.bodyMedium),
                 ],
-              ),
-              if (isOpen) ...<Widget>[
-                const SizedBox(height: 8),
-                Text(entry.answer, style: text.bodyMedium),
               ],
-            ],
+            ),
           ),
         ),
       ),

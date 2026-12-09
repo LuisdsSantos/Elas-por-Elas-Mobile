@@ -82,7 +82,7 @@ class OnboardingView extends StatelessWidget {
               title: 'Quero buscar ajuda',
               description:
                   'Entre direto, sem cadastro. Descubra o apoio ideal, localize postos próximos e fale com voluntárias gratuitas.',
-              accentColor: AppColors.coral,
+              accentColor: AppColors.coralDark,
               backgroundColor: AppColors.coralSoft,
               onTap: () => _completeAndGo(context, AppRoutes.inicio),
             ),
@@ -106,8 +106,9 @@ class OnboardingView extends StatelessWidget {
               },
             ),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 TextButton(
                   onPressed: () async {
@@ -121,7 +122,7 @@ class OnboardingView extends StatelessWidget {
                   },
                   child: const Text('Já tenho conta'),
                 ),
-                const Text(' · '),
+                const ExcludeSemantics(child: Text(' · ')),
                 TextButton(
                   onPressed: () => context.push(AppRoutes.quemSomos),
                   child: const Text('Quem somos'),

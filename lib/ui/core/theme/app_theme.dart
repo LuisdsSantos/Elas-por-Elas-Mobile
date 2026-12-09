@@ -123,7 +123,18 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.lilasClaro,
         selectedColor: AppColors.roxoEscuro,
-        labelStyle: textTheme.labelMedium,
+        checkmarkColor: AppColors.branco,
+        labelStyle: WidgetStateTextStyle.resolveWith(
+          (Set<WidgetState> states) {
+            final bool selected = states.contains(WidgetState.selected);
+            return textTheme.labelMedium!.copyWith(
+              color: selected ? AppColors.branco : AppColors.texto,
+            );
+          },
+        ),
+        secondaryLabelStyle: textTheme.labelMedium?.copyWith(
+          color: AppColors.branco,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(999),
         ),

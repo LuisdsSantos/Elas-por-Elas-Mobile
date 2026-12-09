@@ -79,7 +79,7 @@ class RouteSummaryCard extends StatelessWidget {
                     isNearest ? 'Ponto mais próximo' : 'Rota no mapa',
                     style: text.bodySmall?.copyWith(
                       color: isNearest
-                          ? AppColors.coralDark
+                          ? AppColors.marrom
                           : AppColors.roxoEscuro,
                       fontWeight: FontWeight.w700,
                     ),
@@ -89,7 +89,6 @@ class RouteSummaryCard extends StatelessWidget {
                 IconButton(
                   key: const Key('map_route_clear'),
                   tooltip: 'Limpar rota',
-                  visualDensity: VisualDensity.compact,
                   onPressed: onClear,
                   icon: const Icon(Icons.close_rounded, size: 20),
                 ),
@@ -103,27 +102,34 @@ class RouteSummaryCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 4),
-            Row(
-              children: <Widget>[
-                if (isCalculating) ...<Widget>[
-                  const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Row(
+                children: <Widget>[
+                  if (isCalculating) ...<Widget>[
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(
+                      metricsText,
+                      key: const Key('map_route_metrics'),
+                      style: text.bodySmall?.copyWith(color: AppColors.texto),
+                    ),
                   ),
-                  const SizedBox(width: 8),
                 ],
-                Expanded(
-                  child: Text(
-                    metricsText,
-                    key: const Key('map_route_metrics'),
-                    style: text.bodySmall?.copyWith(color: AppColors.texto),
-                  ),
-                ),
-              ],
+              ),
             ),
             const SizedBox(height: 10),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 _ModeTogglePill(
                   key: const Key('map_mode_driving'),
@@ -132,7 +138,6 @@ class RouteSummaryCard extends StatelessWidget {
                   active: travelMode == TravelMode.driving,
                   onTap: () => onChangeMode(TravelMode.driving),
                 ),
-                const SizedBox(width: 8),
                 _ModeTogglePill(
                   key: const Key('map_mode_foot'),
                   label: 'A pé',
@@ -140,7 +145,6 @@ class RouteSummaryCard extends StatelessWidget {
                   active: travelMode == TravelMode.foot,
                   onTap: () => onChangeMode(TravelMode.foot),
                 ),
-                const Spacer(),
                 TextButton.icon(
                   key: const Key('map_route_gmaps'),
                   onPressed: onOpenExternalMaps,
@@ -175,27 +179,34 @@ class _ModeTogglePill extends StatelessWidget {
     final Color bg = active ? AppColors.roxoEscuro : AppColors.superficieSuave;
     final Color fg = active ? AppColors.branco : AppColors.roxoEscuro;
 
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
+    return Semantics(
+      button: true,
+      selected: active,
+      child: Material(
+        color: bg,
         borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(icon, size: 16, color: fg),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: fg,
-                      fontWeight: FontWeight.w700,
-                    ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(icon, size: 16, color: fg),
+                  const SizedBox(width: 5),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: fg,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

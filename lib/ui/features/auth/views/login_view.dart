@@ -163,9 +163,7 @@ class _LoginViewState extends State<LoginView> {
                     const SizedBox(height: 6),
                     TextButton(
                       style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       onPressed: () => context.go(AppRoutes.inicio),
                       child: const Text('Acessar direto sem conta →'),

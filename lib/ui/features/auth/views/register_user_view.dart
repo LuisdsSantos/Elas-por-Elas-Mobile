@@ -176,6 +176,9 @@ class _RegisterUserViewState extends State<RegisterUserView> {
                         helperText:
                             'Use pelo menos 8 caracteres, com letras e números.',
                         suffixIcon: IconButton(
+                          tooltip: _obscurePassword
+                              ? 'Mostrar senha'
+                              : 'Ocultar senha',
                           onPressed: () => setState(
                             () => _obscurePassword = !_obscurePassword,
                           ),
@@ -196,6 +199,9 @@ class _RegisterUserViewState extends State<RegisterUserView> {
                       decoration: InputDecoration(
                         labelText: 'Confirmar senha',
                         suffixIcon: IconButton(
+                          tooltip: _obscureConfirm
+                              ? 'Mostrar confirmação de senha'
+                              : 'Ocultar confirmação de senha',
                           onPressed: () => setState(
                             () => _obscureConfirm = !_obscureConfirm,
                           ),

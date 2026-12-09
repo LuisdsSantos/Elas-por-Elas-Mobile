@@ -263,7 +263,7 @@ class _HomeViewState extends State<HomeView> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.coral,
+                          color: AppColors.coralDark,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -428,7 +428,7 @@ class _PathCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color bg = isCoral ? AppColors.coralSoft : AppColors.lilasClaro;
-    final Color accent = isCoral ? AppColors.coralDark : AppColors.roxoEscuro;
+    final Color accent = isCoral ? AppColors.marrom : AppColors.roxoEscuro;
     final TextTheme text = Theme.of(context).textTheme;
 
     return Material(

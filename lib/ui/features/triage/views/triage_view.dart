@@ -131,30 +131,35 @@ class _QuestionCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: viewModel.progress,
                 minHeight: 8,
+                semanticsLabel: 'Progresso da triagem',
                 backgroundColor: AppColors.lilasClaro,
                 valueColor:
                     const AlwaysStoppedAnimation<Color>(AppColors.roxoEscuro),
               ),
             ),
             const SizedBox(height: 20),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              child: Column(
-                key: ValueKey<String>(question.id),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    question.texto,
-                    style: text.headlineMedium?.copyWith(fontSize: 22),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    question.ajuda,
-                    style: text.bodyLarge?.copyWith(
-                      color: AppColors.textoSuave,
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: Column(
+                  key: ValueKey<String>(question.id),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      question.texto,
+                      style: text.headlineMedium?.copyWith(fontSize: 22),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Text(
+                      question.ajuda,
+                      style: text.bodyLarge?.copyWith(
+                        color: AppColors.textoSuave,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 24),

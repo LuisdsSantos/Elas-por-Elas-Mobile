@@ -62,12 +62,14 @@ class VolunteerCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: areaColor.withAlpha(34),
-                    child: Text(
-                      _initials(volunteer.nome),
-                      style: text.titleSmall?.copyWith(color: areaColor),
+                  ExcludeSemantics(
+                    child: CircleAvatar(
+                      radius: 24,
+                      backgroundColor: areaColor.withAlpha(34),
+                      child: Text(
+                        _initials(volunteer.nome),
+                        style: text.titleSmall?.copyWith(color: areaColor),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),

@@ -43,7 +43,7 @@ class ScaffoldWithNavBar extends StatelessWidget {
           Icons.volunteer_activism_outlined,
         ),
       UserRole.user => (
-          session.currentUser?.firstName ?? 'Conta',
+          'Meu apoio (${session.currentUser?.firstName ?? 'Conta'})',
           AppRoutes.meuApoio,
           Icons.person_outline_rounded,
         ),

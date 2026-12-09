@@ -130,16 +130,22 @@ class _CamouflageScreenState extends State<CamouflageScreen> {
                       vertical: 20,
                     ),
                     alignment: Alignment.bottomRight,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        _display,
-                        key: const Key('camouflage_display'),
-                        style: const TextStyle(
-                          fontSize: 64,
-                          fontWeight: FontWeight.w300,
-                          color: Colors.white,
+                    child: Semantics(
+                      container: true,
+                      liveRegion: true,
+                      label: 'Visor: $_display',
+                      excludeSemantics: true,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          _display,
+                          key: const Key('camouflage_display'),
+                          style: const TextStyle(
+                            fontSize: 64,
+                            fontWeight: FontWeight.w300,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
@@ -230,29 +236,55 @@ class _CamouflageScreenState extends State<CamouflageScreen> {
     );
   }
 
+  String _semanticLabelFor(String label) {
+    return switch (label) {
+      'C' => 'Limpar',
+      '±' => 'Alternar sinal',
+      '%' => 'Porcentagem',
+      '÷' => 'Dividir',
+      '×' => 'Multiplicar',
+      '-' => 'Subtrair',
+      '+' => 'Somar',
+      '.' => 'Vírgula',
+      '=' => 'Igual',
+      _ => label,
+    };
+  }
+
   Widget _buildRow(List<_CalcBtn> buttons) {
     return Row(
-      children: [
-        for (int i = 0; i < buttons.length; i++) ...[
+      children: <Widget>[
+        for (int i = 0; i < buttons.length; i++) ...<Widget>[
           if (i > 0) const SizedBox(width: 12),
           Expanded(
             flex: buttons[i].flex,
-            child: SizedBox(
-              height: 68,
-              child: Material(
-                color: buttons[i].bg,
-                borderRadius: BorderRadius.circular(18),
-                child: InkWell(
+            child: Semantics(
+              button: true,
+              label: _semanticLabelFor(buttons[i].label),
+              excludeSemantics: true,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 68),
+                child: Material(
+                  color: buttons[i].bg,
                   borderRadius: BorderRadius.circular(18),
-                  onTap: buttons[i].onTap,
-                  onLongPress: buttons[i].onLongPress,
-                  child: Center(
-                    child: Text(
-                      buttons[i].label,
-                      style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: buttons[i].onTap,
+                    onLongPress: buttons[i].onLongPress,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Text(
+                            buttons[i].label,
+                            style: const TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

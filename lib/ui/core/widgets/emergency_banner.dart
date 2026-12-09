@@ -97,47 +97,52 @@ class _EmergencyCallChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      excludeSemantics: true,
       label: 'Ligar para $number, $label',
       child: Material(
-        color: highlight ? AppColors.coral : AppColors.branco.withAlpha(32),
+        color: highlight ? AppColors.erro : AppColors.branco.withAlpha(32),
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           key: Key('emergency_call_$number'),
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [
+                children: <Widget>[
                   const Icon(
                     Icons.call_rounded,
                     size: 18,
                     color: AppColors.branco,
                   ),
                   const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        number,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: AppColors.branco,
-                              fontWeight: FontWeight.w700,
-                              height: 1.1,
-                            ),
-                      ),
-                      Text(
-                        label,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.branco,
-                              fontSize: 11,
-                            ),
-                      ),
-                    ],
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          number,
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    color: AppColors.branco,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.1,
+                                  ),
+                        ),
+                        Text(
+                          label,
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppColors.branco,
+                                    fontSize: 12,
+                                  ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

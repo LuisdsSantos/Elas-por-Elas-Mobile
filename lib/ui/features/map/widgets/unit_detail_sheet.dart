@@ -60,7 +60,7 @@ class UnitDetailSheet extends StatelessWidget {
     final String phone = unit.telefone ?? '';
     final bool hasWhatsApp = unit.modalidades.contains('WHATSAPP');
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -79,43 +79,51 @@ class UnitDetailSheet extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: <Widget>[
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: catColor.withAlpha(28),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
-                    Icon(
-                      iconForUnitCategory(category),
-                      size: 14,
-                      color: catColor,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      SupportCatalog.unitCategoryLabel(category),
-                      style: text.bodySmall?.copyWith(
-                        color: catColor,
-                        fontWeight: FontWeight.w700,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: catColor.withAlpha(28),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            iconForUnitCategory(category),
+                            size: 14,
+                            color: catColor,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            SupportCatalog.unitCategoryLabel(category),
+                            style: text.bodySmall?.copyWith(
+                              color: catColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                    if (distanceKm != null)
+                      Text(
+                        GeoUtils.formatKm(distanceKm!),
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.roxoEscuro,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              if (distanceKm != null) ...<Widget>[
-                const SizedBox(width: 8),
-                Text(
-                  GeoUtils.formatKm(distanceKm!),
-                  style: text.bodySmall?.copyWith(
-                    color: AppColors.roxoEscuro,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-              const Spacer(),
               IconButton(
                 tooltip: 'Fechar',
                 onPressed: () => Navigator.of(context).pop(),

@@ -21,20 +21,20 @@ class AppColors {
   static const Color superficieSuave = Color(0xFFFAF7FD);
   static const Color branco = Color(0xFFFFFFFF);
 
-  // Semântica de feedback
-  static const Color sucesso = Color(0xFF2E7D5B);
+  // Semântica de feedback (ajustados para WCAG AA >= 4.5:1)
+  static const Color sucesso = Color(0xFF246B4C);
   static const Color sucessoFundo = Color(0xFFEAF5F0);
-  static const Color alerta = Color(0xFFB86E00);
+  static const Color alerta = Color(0xFF8A5200);
   static const Color alertaFundo = Color(0xFFFFF6E5);
   static const Color erro = Color(0xFFB92B27);
   static const Color erroFundo = Color(0xFFFDECEC);
 
-  // Categorias de postos de apoio e áreas de atuação
-  static const Color catDelegacia = Color(0xFFB9553F);
+  // Categorias de postos de apoio e áreas de atuação (WCAG AA >= 4.5:1)
+  static const Color catDelegacia = Color(0xFF9E422E);
   static const Color catCentroReferencia = Color(0xFF7B4FC4);
   static const Color catDefensoria = Color(0xFF2F6FB0);
   static const Color catSaude = Color(0xFFC2185B);
-  static const Color catAssistencia = Color(0xFF2E7D5B);
+  static const Color catAssistencia = Color(0xFF246B4C);
 
   /// Retorna a cor semântica associada a uma categoria de unidade de apoio.
   static Color colorForUnitCategory(String? category) {
