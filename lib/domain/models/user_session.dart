@@ -79,6 +79,16 @@ class UserSession {
     return !expiresAt.isAfter(reference);
   }
 
+  /// Retorna `true` quando a sessão ainda é válida mas expira dentro de [window].
+  bool isNearExpiry({
+    DateTime? now,
+    Duration window = const Duration(minutes: 10),
+  }) {
+    final DateTime reference = now ?? DateTime.now();
+    return !isExpired(now: reference) &&
+        expiresAt.difference(reference) <= window;
+  }
+
   factory UserSession.fromJson(Map<String, dynamic> json) {
     return UserSession(
       token: json['token'] as String,

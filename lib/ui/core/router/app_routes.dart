@@ -13,6 +13,7 @@ class AppRoutes {
   static const String cadastroVoluntaria = '/cadastro-voluntaria';
   static const String painelVoluntaria = '/painel-voluntaria';
   static const String painelAdmin = '/painel-admin';
+  static const String rodaDeConversa = '/roda-de-conversa';
   static const String quemSomos = '/quem-somos';
   static const String camuflagem = '/camuflagem';
 }

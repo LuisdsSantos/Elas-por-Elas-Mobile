@@ -8,6 +8,7 @@ import '../../features/admin_panel/views/admin_panel_view.dart';
 import '../../features/auth/views/login_view.dart';
 import '../../features/auth/views/register_user_view.dart';
 import '../../features/auth/views/register_volunteer_view.dart';
+import '../../features/community/views/community_view.dart';
 import '../../features/home/views/home_view.dart';
 import '../../features/map/views/map_view.dart';
 import '../../features/my_support/views/my_support_view.dart';
@@ -206,6 +207,11 @@ class AppRouter {
           path: AppRoutes.painelAdmin,
           builder: (BuildContext context, GoRouterState state) =>
               const AdminPanelView(),
+        ),
+        GoRoute(
+          path: AppRoutes.rodaDeConversa,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CommunityView(),
         ),
         GoRoute(
           path: AppRoutes.quemSomos,

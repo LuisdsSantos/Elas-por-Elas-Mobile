@@ -1,12 +1,13 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../data/models/profissional_model.dart';
 import '../../../../data/models/tipo_servico_model.dart';
 import '../../../../data/models/unidade_apoio_model.dart';
 import '../../../../data/repositories/admin_units_repository.dart';
 import '../../../../data/services/api_exception.dart';
 import '../../../../domain/constants/support_catalog.dart';
 
-/// ViewModel MVVM do Painel Administrativo de Pontos de Apoio (EP-09).
+/// ViewModel MVVM do Painel Administrativo (EP-09 + US-11.1).
 class AdminPanelViewModel extends ChangeNotifier {
   AdminPanelViewModel({required AdminUnitsRepository repository})
       : _repository = repository;
@@ -15,6 +16,8 @@ class AdminPanelViewModel extends ChangeNotifier {
 
   List<UnidadeApoioModel> _units = <UnidadeApoioModel>[];
   List<TipoServicoModel> _serviceTypes = <TipoServicoModel>[];
+  List<ProfissionalModel> _pendingVolunteers = <ProfissionalModel>[];
+  bool _pendingVolunteersSupported = true;
 
   bool _isLoading = false;
   bool _isMutating = false;
@@ -28,6 +31,9 @@ class AdminPanelViewModel extends ChangeNotifier {
       List<UnidadeApoioModel>.unmodifiable(_units);
   List<TipoServicoModel> get serviceTypes =>
       List<TipoServicoModel>.unmodifiable(_serviceTypes);
+  List<ProfissionalModel> get pendingVolunteers =>
+      List<ProfissionalModel>.unmodifiable(_pendingVolunteers);
+  bool get pendingVolunteersSupported => _pendingVolunteersSupported;
 
   bool get isLoading => _isLoading;
   bool get isMutating => _isMutating;
@@ -77,6 +83,7 @@ class AdminPanelViewModel extends ChangeNotifier {
       ]);
       _serviceTypes = results[0] as List<TipoServicoModel>;
       _units = results[1] as List<UnidadeApoioModel>;
+      await _loadPendingVolunteersSafely();
     } on ApiException catch (e) {
       _errorMessage = e.displayMessage;
     } catch (_) {
@@ -84,6 +91,20 @@ class AdminPanelViewModel extends ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _loadPendingVolunteersSafely() async {
+    try {
+      _pendingVolunteers = await _repository.fetchPendingVolunteers();
+      _pendingVolunteersSupported = true;
+    } on ApiException catch (e) {
+      if (e.statusCode == 404 || e.statusCode == 405) {
+        _pendingVolunteersSupported = false;
+      }
+      _pendingVolunteers = <ProfissionalModel>[];
+    } catch (_) {
+      _pendingVolunteers = <ProfissionalModel>[];
     }
   }
 
@@ -167,6 +188,32 @@ class AdminPanelViewModel extends ChangeNotifier {
       return false;
     } catch (_) {
       _errorMessage = 'Não foi possível excluir o ponto de apoio.';
+      return false;
+    } finally {
+      _isMutating = false;
+      notifyListeners();
+    }
+  }
+
+  /// Aprova uma voluntária pendente de verificação (US-11.1).
+  Future<bool> approveVolunteer(ProfissionalModel volunteer) async {
+    _isMutating = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.verifyVolunteer(volunteer.id);
+      _pendingVolunteers = _pendingVolunteers
+          .where((ProfissionalModel p) => p.id != volunteer.id)
+          .toList();
+      _feedbackMessage =
+          'Voluntária "${volunteer.nome}" aprovada e publicada na rede!';
+      return true;
+    } on ApiException catch (e) {
+      _errorMessage = e.displayMessage;
+      return false;
+    } catch (_) {
+      _errorMessage = 'Não foi possível aprovar o cadastro agora.';
       return false;
     } finally {
       _isMutating = false;

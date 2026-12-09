@@ -131,5 +131,54 @@ class AuthRepository {
     return updated;
   }
 
+  /// Renova o token JWT da sessão ativa (`POST /api/v1/auth/refresh` — US-11.2).
+  Future<UserSession?> refreshSession() async {
+    if (!_sessionRepository.isAuthenticated) return null;
+    try {
+      final dynamic data = await _apiClient.post(
+        '/auth/refresh',
+        authenticated: true,
+      );
+      final AuthResponseDto dto =
+          AuthResponseDto.fromJson(data as Map<String, dynamic>);
+      final UserSession refreshed = dto.toSession();
+      await _sessionRepository.saveSession(refreshed);
+      return refreshed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Altera a senha da conta autenticada (`POST /api/v1/auth/alterar-senha` — US-11.2).
+  Future<String> changePassword({
+    required String senhaAtual,
+    required String novaSenha,
+  }) async {
+    final dynamic data = await _apiClient.post(
+      '/auth/alterar-senha',
+      body: <String, dynamic>{
+        'senhaAtual': senhaAtual,
+        'novaSenha': novaSenha,
+      },
+      authenticated: true,
+    );
+    if (data is Map<String, dynamic> && data['mensagem'] is String) {
+      return data['mensagem'] as String;
+    }
+    return 'Senha atualizada com sucesso.';
+  }
+
+  /// Solicita recuperação de senha por e-mail (`POST /api/v1/auth/recuperar-senha` — US-11.2).
+  Future<String> requestPasswordRecovery({required String email}) async {
+    final dynamic data = await _apiClient.post(
+      '/auth/recuperar-senha',
+      body: <String, dynamic>{'email': email.trim().toLowerCase()},
+    );
+    if (data is Map<String, dynamic> && data['mensagem'] is String) {
+      return data['mensagem'] as String;
+    }
+    return 'Se existir uma conta com este e-mail, enviaremos as instruções de recuperação.';
+  }
+
   Future<void> logout() => _sessionRepository.clearSession();
 }

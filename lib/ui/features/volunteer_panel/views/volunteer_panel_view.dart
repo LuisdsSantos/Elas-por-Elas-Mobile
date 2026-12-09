@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../data/models/community_models.dart';
 import '../../../../data/models/profissional_model.dart';
 import '../../../../data/models/tipo_servico_model.dart';
 import '../../../../data/repositories/auth_repository.dart';
+import '../../../../data/repositories/community_repository.dart';
 import '../../../../data/repositories/volunteer_profile_repository.dart';
 import '../../../../domain/constants/support_catalog.dart';
 import '../../../core/router/app_routes.dart';
@@ -15,6 +17,7 @@ import '../../../core/widgets/error_retry_view.dart';
 import '../../../core/widgets/quick_exit_button.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../auth/auth_validators.dart';
+import '../../auth/widgets/change_password_dialog.dart';
 import '../../volunteers/widgets/volunteer_card.dart';
 import '../data/volunteer_guides.dart';
 import '../view_models/volunteer_panel_view_model.dart';
@@ -38,12 +41,27 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _bairroController = TextEditingController();
   final TextEditingController _enderecoController = TextEditingController();
+  final TextEditingController _modReplyController = TextEditingController();
 
   String _selectedArea = 'PSICOLOGIA';
   String _selectedMunicipio = 'Recife';
+  String _selectedModRoom = 'acolhimento';
   Set<String> _selectedServices = <String>{};
   Set<String> _selectedModes = <String>{};
   bool _formHydrated = false;
+
+  static const Map<String, String> _modRooms = <String, String>{
+    'acolhimento': 'Acolhimento',
+    'recomecos': 'Recomeços',
+    'maternidade': 'Mães',
+    'autoestima': 'Autoestima',
+  };
+
+  static const List<String> _modTemplates = <String>[
+    'Lembrando os combinados: não compartilhe telefone, e-mail ou endereço na roda.',
+    'Estamos aqui acompanhando. Se precisar de apoio imediato, ligue 180 ou 190.',
+    'Obrigada pelo acolhimento de todas nesta conversa 💜',
+  ];
 
   @override
   void initState() {
@@ -51,6 +69,7 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
     _viewModel = VolunteerPanelViewModel(
       profileRepository: context.read<VolunteerProfileRepository>(),
       authRepository: context.read<AuthRepository>(),
+      communityRepository: context.read<CommunityRepository>(),
     );
     _viewModel.addListener(_hydrateFormWhenLoaded);
     _viewModel.loadProfile();
@@ -90,6 +109,7 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
     _phoneController.dispose();
     _bairroController.dispose();
     _enderecoController.dispose();
+    _modReplyController.dispose();
     super.dispose();
   }
 
@@ -276,53 +296,94 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Painel da voluntária'),
-          actions: const <Widget>[
-            Padding(
-              padding: EdgeInsets.only(right: 12),
-              child: QuickExitButton(compact: true),
-            ),
-          ],
-          bottom: const TabBar(
-            tabs: <Tab>[
-              Tab(text: 'Início'),
-              Tab(text: 'Perfil'),
-              Tab(text: 'Materiais'),
-              Tab(text: 'Conta'),
-            ],
-          ),
-        ),
-        body: ListenableBuilder(
-          listenable: _viewModel,
-          builder: (BuildContext context, _) {
-            if (_viewModel.isLoading && _viewModel.profile == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
+      length: 5,
+      child: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (BuildContext context, _) {
+          final int pendingModCount =
+              (_viewModel.moderation?.pendingReportsCount ?? 0) +
+                  (_viewModel.moderation?.riskAlerts.length ?? 0);
 
-            if (_viewModel.profile == null) {
-              return ErrorRetryView(
-                message: _viewModel.errorMessage ??
-                    'Não foi possível carregar o painel.',
-                onRetry: _viewModel.loadProfile,
-              );
-            }
-
-            final ProfissionalModel profile = _viewModel.profile!;
-
-            return TabBarView(
-              children: <Widget>[
-                _buildDashboardTab(context, profile),
-                _buildEditProfileTab(context, profile),
-                _buildGuidesTab(context),
-                _buildAccountTab(context),
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('Painel da voluntária'),
+              actions: const <Widget>[
+                Padding(
+                  padding: EdgeInsets.only(right: 12),
+                  child: QuickExitButton(compact: true),
+                ),
               ],
-            );
-          },
-        ),
+              bottom: TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: <Widget>[
+                  const Tab(text: 'Início'),
+                  const Tab(text: 'Perfil'),
+                  Tab(
+                    key: const Key('vol_tab_moderation'),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Text('Moderação'),
+                        if (pendingModCount > 0) ...<Widget>[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.coralDark,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '$pendingModCount',
+                              style: const TextStyle(
+                                color: AppColors.branco,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const Tab(text: 'Materiais'),
+                  const Tab(text: 'Conta'),
+                ],
+              ),
+            ),
+            body: _buildBody(context),
+          );
+        },
       ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    if (_viewModel.isLoading && _viewModel.profile == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_viewModel.profile == null) {
+      return ErrorRetryView(
+        message:
+            _viewModel.errorMessage ?? 'Não foi possível carregar o painel.',
+        onRetry: _viewModel.loadProfile,
+      );
+    }
+
+    final ProfissionalModel profile = _viewModel.profile!;
+
+    return TabBarView(
+      children: <Widget>[
+        _buildDashboardTab(context, profile),
+        _buildEditProfileTab(context, profile),
+        _buildModerationTab(context),
+        _buildGuidesTab(context),
+        _buildAccountTab(context),
+      ],
     );
   }
 
@@ -473,6 +534,40 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
                     ),
                     const SizedBox(height: 6),
                   ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Resumo de moderação e próximo turno (US-10.4)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Moderação das Rodas',
+                    style: text.titleMedium?.copyWith(
+                      color: AppColors.roxoEscuro,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _viewModel.moderation?.nextShift != null
+                        ? 'Seu próximo turno: ${_viewModel.moderation!.nextShift!.dayOfWeek}, ${_viewModel.moderation!.nextShift!.timeSlot}.'
+                        : 'Você ainda não tem turno agendado nesta semana.',
+                    style: text.bodyMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${_viewModel.moderation?.pendingReportsCount ?? 0} denúncias pendentes · ${_viewModel.moderation?.riskAlerts.length ?? 0} alertas ativos',
+                    style: text.bodySmall?.copyWith(
+                      color: AppColors.coralDark,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -682,6 +777,284 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
     );
   }
 
+  Widget _buildModerationTab(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    final ModerationDashboardModel? mod = _viewModel.moderation;
+
+    return RefreshIndicator(
+      onRefresh: _viewModel.loadModeration,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        children: <Widget>[
+          Text('Moderação das Rodas', style: text.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            'Acompanhe alertas de risco, revise denúncias e organize sua escala de turnos semanais.',
+            style: text.bodyMedium?.copyWith(color: AppColors.textoSuave),
+          ),
+          const SizedBox(height: 14),
+
+          if (_viewModel.moderationFeedback != null) ...<Widget>[
+            StatusBanner(
+              type: StatusBannerType.success,
+              title: _viewModel.moderationFeedback!,
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          // Alertas de risco ativos (US-10.3)
+          if (mod != null && mod.riskAlerts.isNotEmpty) ...<Widget>[
+            for (final ModerationRiskAlertModel alert
+                in mod.riskAlerts) ...<Widget>[
+              StatusBanner(
+                key: Key('vol_risk_alert_${alert.messageId}'),
+                type: StatusBannerType.error,
+                title:
+                    'Alerta de risco · ${alert.roomName} · ${alert.formattedTime}',
+                message: alert.text,
+                action: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    AppDarkButton(
+                      label: 'Abrir roda',
+                      onPressed: () => context.push(AppRoutes.rodaDeConversa),
+                    ),
+                    AppOutlineButton(
+                      label: 'Marcar como acompanhado',
+                      onPressed: _viewModel.isModerating
+                          ? null
+                          : () => _viewModel
+                              .acknowledgeRiskAlert(alert.messageId),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ],
+
+          // Resposta rápida como Moderação (US-10.3)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Responder como Moderação',
+                    style: text.titleMedium?.copyWith(
+                      color: AppColors.roxoEscuro,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedModRoom,
+                    decoration: const InputDecoration(labelText: 'Roda alvo'),
+                    items: _modRooms.entries
+                        .map<DropdownMenuItem<String>>(
+                          (MapEntry<String, String> e) =>
+                              DropdownMenuItem<String>(
+                            value: e.key,
+                            child: Text(e.value),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (String? v) {
+                      if (v != null) setState(() => _selectedModRoom = v);
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: _modTemplates
+                        .map<Widget>(
+                          (String tpl) => ActionChip(
+                            label: Text(
+                              tpl,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            onPressed: () => _modReplyController.text = tpl,
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    key: const Key('vol_mod_reply_input'),
+                    controller: _modReplyController,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      hintText: 'Mensagem oficial da Moderação...',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  AppPrimaryButton(
+                    key: const Key('vol_mod_reply_submit'),
+                    label: 'Publicar na roda',
+                    isLoading: _viewModel.isModerating,
+                    onPressed: () async {
+                      final bool ok = await _viewModel.replyAsModeration(
+                        roomSlug: _selectedModRoom,
+                        text: _modReplyController.text,
+                      );
+                      if (ok) _modReplyController.clear();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          // Fila de denúncias (US-10.3)
+          Text(
+            'Fila de denúncias (${mod?.pendingReportsCount ?? 0} pendentes)',
+            style: text.titleMedium?.copyWith(color: AppColors.roxoEscuro),
+          ),
+          const SizedBox(height: 10),
+          if (mod == null || mod.reports.isEmpty)
+            const StatusBanner(
+              type: StatusBannerType.info,
+              title: 'Nenhuma denúncia para revisar 💜',
+            )
+          else
+            for (final ModerationReportModel report in mod.reports) ...<Widget>[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        '${report.reason} · Roda ${report.roomName} · ${report.nickname} · ${report.formattedTime}',
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.coralDark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text('“${report.text}”', style: text.bodyMedium),
+                      const SizedBox(height: 10),
+                      if (!report.isPending)
+                        Text(
+                          report.decisionLabel,
+                          style: text.bodySmall?.copyWith(
+                            color: AppColors.sucesso,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        )
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            AppCoralButton(
+                              key: Key('vol_report_remove_${report.id}'),
+                              label: 'Remover',
+                              onPressed: _viewModel.isModerating
+                                  ? null
+                                  : () => _viewModel.decideReport(
+                                        report.id,
+                                        'REMOVER',
+                                      ),
+                            ),
+                            AppOutlineButton(
+                              label: 'Remover e pausar 24h',
+                              onPressed: _viewModel.isModerating
+                                  ? null
+                                  : () => _viewModel.decideReport(
+                                        report.id,
+                                        'BLOQUEAR',
+                                      ),
+                            ),
+                            TextButton(
+                              onPressed: _viewModel.isModerating
+                                  ? null
+                                  : () => _viewModel.decideReport(
+                                        report.id,
+                                        'MANTER',
+                                      ),
+                              child: const Text('Manter'),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+          const SizedBox(height: 18),
+
+          // Escala de turnos semanais (US-10.4)
+          Text(
+            'Escala semanal de turnos',
+            style: text.titleMedium?.copyWith(color: AppColors.roxoEscuro),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            mod?.nextShift != null
+                ? 'Seu próximo turno: ${mod!.nextShift!.dayOfWeek}, ${mod.nextShift!.timeSlot}.'
+                : 'Você ainda não assumiu nenhum turno nesta semana.',
+            key: const Key('vol_next_shift_label'),
+            style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          if (mod != null)
+            for (final ModerationShiftModel shift in mod.shifts) ...<Widget>[
+              Card(
+                color: shift.isMine ? AppColors.lilasClaro : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              '${shift.dayOfWeek} · ${shift.timeSlot}',
+                              style: text.titleSmall?.copyWith(
+                                color: AppColors.roxoEscuro,
+                              ),
+                            ),
+                            Text(
+                              '${shift.occupied}/${shift.capacity} moderadoras',
+                              style: text.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      OutlinedButton(
+                        key: Key('vol_shift_btn_${shift.id}'),
+                        onPressed: (shift.isFull || _viewModel.isModerating)
+                            ? null
+                            : () => _viewModel.toggleShift(shift.id),
+                        child: Text(
+                          shift.isMine
+                              ? 'Sair do turno'
+                              : shift.isFull
+                                  ? 'Completo'
+                                  : 'Assumir turno',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildGuidesTab(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
 
@@ -741,11 +1114,44 @@ class _VolunteerPanelViewState extends State<VolunteerPanelView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: <Widget>[
-        const StatusBanner(
-          type: StatusBannerType.info,
-          title: 'Troca de senha',
-          message:
-              'A alteração de senha diretamente pelo app ainda está em preparação no servidor (Sprint 6).',
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Segurança da conta',
+                  style: text.titleMedium?.copyWith(
+                    color: AppColors.roxoEscuro,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Altere sua senha regularmente para manter seu acesso protegido.',
+                  style: text.bodyMedium,
+                ),
+                const SizedBox(height: 12),
+                AppOutlineButton(
+                  key: const Key('vol_change_password_btn'),
+                  label: 'Alterar senha',
+                  icon: Icons.lock_outline_rounded,
+                  fullWidth: true,
+                  onPressed: () async {
+                    final bool? changed =
+                        await ChangePasswordDialog.show(context);
+                    if (changed == true && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Senha atualizada com sucesso.'),
+                        ),
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 16),
         AppOutlineButton(

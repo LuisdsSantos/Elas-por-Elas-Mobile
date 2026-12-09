@@ -6,6 +6,7 @@ import 'package:provider/single_child_widget.dart';
 import 'core/config/app_config.dart';
 import 'data/repositories/admin_units_repository.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/community_repository.dart';
 import 'data/repositories/my_support_repository.dart';
 import 'data/repositories/session_repository.dart';
 import 'data/repositories/support_network_repository.dart';
@@ -57,6 +58,7 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
   late final VolunteerProfileRepository _volunteerProfileRepository;
   late final SupportNetworkRepository _supportNetworkRepository;
   late final AdminUnitsRepository _adminUnitsRepository;
+  late final CommunityRepository _communityRepository;
   late final SafetyController _safetyController;
   late final GoRouter _router;
 
@@ -68,6 +70,8 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
         ApiClient(
           baseUrl: AppConfig.apiBaseUrl,
           tokenProvider: () => widget.sessionRepository.token,
+          shouldRefreshToken: () =>
+              widget.sessionRepository.session?.isNearExpiry() ?? false,
           onUnauthorized: () => widget.sessionRepository.clearSession(
             notice: 'Sua sessão expirou. Entre novamente.',
           ),
@@ -80,6 +84,12 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
       apiClient: _apiClient,
       sessionRepository: widget.sessionRepository,
     );
+    if (_ownsApiClient) {
+      _apiClient.onRefreshToken = () async {
+        final refreshed = await _authRepository.refreshSession();
+        return refreshed != null;
+      };
+    }
 
     _mySupportRepository = MySupportRepository(
       apiClient: _apiClient,
@@ -100,12 +110,15 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
       supportNetworkRepository: _supportNetworkRepository,
     );
 
+    _communityRepository = CommunityRepository(apiClient: _apiClient);
+
     _safetyController = SafetyController(
       sessionRepository: widget.sessionRepository,
       cacheService: widget.cacheService,
       onQuickExitMemoryCleanup: () {
         _supportNetworkRepository.clearInMemoryCache();
         _mySupportRepository.clear();
+        _communityRepository.clearSensitiveState();
       },
     );
 
@@ -156,6 +169,7 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
           value: _supportNetworkRepository,
         ),
         Provider<AdminUnitsRepository>.value(value: _adminUnitsRepository),
+        Provider<CommunityRepository>.value(value: _communityRepository),
         Provider<ExternalLauncherService>.value(value: widget.launcherService),
         Provider<OsrmRoutingService>.value(value: _routingService),
         Provider<LocationService>.value(value: widget.locationService),

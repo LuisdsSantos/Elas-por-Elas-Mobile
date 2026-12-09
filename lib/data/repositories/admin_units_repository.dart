@@ -1,3 +1,4 @@
+import '../models/profissional_model.dart';
 import '../models/tipo_servico_model.dart';
 import '../models/unidade_apoio_model.dart';
 import '../services/api_client.dart';
@@ -112,5 +113,27 @@ class AdminUnitsRepository {
   Future<void> deleteUnit(String id) async {
     await _apiClient.delete('/unidades/$id', authenticated: true);
     _supportNetworkRepository.clearInMemoryCache();
+  }
+
+  /// Lista profissionais em análise aguardando verificação (`GET /profissionais/pendentes` — US-11.1).
+  Future<List<ProfissionalModel>> fetchPendingVolunteers() async {
+    final dynamic data = await _apiClient.get(
+      '/profissionais/pendentes',
+      authenticated: true,
+    );
+    return (data as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .map<ProfissionalModel>(ProfissionalModel.fromJson)
+        .toList();
+  }
+
+  /// Aprova e publica o registro de uma profissional voluntária (`POST /profissionais/{id}/verificacao`).
+  Future<ProfissionalModel> verifyVolunteer(String id) async {
+    final dynamic data = await _apiClient.post(
+      '/profissionais/$id/verificacao',
+      authenticated: true,
+    );
+    _supportNetworkRepository.clearInMemoryCache();
+    return ProfissionalModel.fromJson(data as Map<String, dynamic>);
   }
 }

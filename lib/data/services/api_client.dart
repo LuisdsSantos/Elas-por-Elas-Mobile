@@ -9,11 +9,14 @@ import 'api_exception.dart';
 
 typedef TokenProvider = String? Function();
 typedef UnauthorizedCallback = Future<void> Function();
+typedef RefreshTokenCallback = Future<bool> Function();
+typedef ShouldRefreshTokenCheck = bool Function();
 
 /// Cliente HTTP centralizado para comunicação com a API REST `elas-por-elas`.
 ///
 /// Responsável por:
 /// - Anexar `Authorization: Bearer <token>` automaticamente quando houver sessão.
+/// - Renovar proativamente o JWT via `onRefreshToken` quando próximo de expirar.
 /// - Interpretar payloads de erro do `ApiExceptionHandler` do Spring Boot.
 /// - Notificar expiração de sessão (`401`) em requisições autenticadas.
 class ApiClient {
@@ -21,6 +24,8 @@ class ApiClient {
     required this.baseUrl,
     required this.tokenProvider,
     this.onUnauthorized,
+    this.shouldRefreshToken,
+    this.onRefreshToken,
     http.Client? httpClient,
     Duration? timeout,
   })  : _httpClient = httpClient ?? http.Client(),
@@ -29,8 +34,11 @@ class ApiClient {
   final String baseUrl;
   final TokenProvider tokenProvider;
   final UnauthorizedCallback? onUnauthorized;
+  final ShouldRefreshTokenCheck? shouldRefreshToken;
+  RefreshTokenCallback? onRefreshToken;
   final http.Client _httpClient;
   final Duration _timeout;
+  Future<bool>? _refreshInFlight;
 
   Future<dynamic> get(
     String path, {
@@ -103,6 +111,18 @@ class ApiClient {
     bool authenticated = false,
   }) async {
     final String normalizedPath = path.startsWith('/') ? path : '/$path';
+
+    // Renovação proativa do JWT quando próximo de expirar (US-11.2)
+    if (authenticated &&
+        normalizedPath != '/auth/refresh' &&
+        onRefreshToken != null &&
+        (shouldRefreshToken?.call() ?? false)) {
+      _refreshInFlight ??= onRefreshToken!().whenComplete(() {
+        _refreshInFlight = null;
+      });
+      await _refreshInFlight;
+    }
+
     final Uri uri = Uri.parse('$baseUrl$normalizedPath').replace(
       queryParameters: (queryParameters != null && queryParameters.isNotEmpty)
           ? queryParameters

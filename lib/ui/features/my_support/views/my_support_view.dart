@@ -18,6 +18,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/status_banner.dart';
+import '../../auth/widgets/change_password_dialog.dart';
 
 /// Aba "Meu Apoio" (US-07.3 e US-07.5): exibe os serviços públicos e voluntárias
 /// salvos pela conta autenticada, atualização de município e logout.
@@ -279,6 +280,22 @@ class _MySupportViewState extends State<MySupportView> {
                       avatar: const Icon(Icons.location_city_rounded, size: 16),
                       label: const Text('Alterar município'),
                       onPressed: () => _editMunicipio(user),
+                    ),
+                    ActionChip(
+                      key: const Key('my_support_change_pw_chip'),
+                      avatar: const Icon(Icons.lock_outline_rounded, size: 16),
+                      label: const Text('Alterar senha'),
+                      onPressed: () async {
+                        final bool? changed =
+                            await ChangePasswordDialog.show(context);
+                        if (changed == true && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Senha atualizada com sucesso.'),
+                            ),
+                          );
+                        }
+                      },
                     ),
                     if (user.role == UserRole.voluntaria)
                       ActionChip(

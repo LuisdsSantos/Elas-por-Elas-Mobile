@@ -82,25 +82,121 @@ class _LoginViewState extends State<LoginView> {
     }
   }
 
-  void _showForgotPasswordInfo() {
-    showDialog<void>(
+  Future<void> _showForgotPasswordDialog() async {
+    final TextEditingController recoveryEmail = TextEditingController(
+      text: _emailController.text.trim(),
+    );
+    final GlobalKey<FormState> dialogFormKey = GlobalKey<FormState>();
+    bool sending = false;
+    String? feedback;
+    bool isError = false;
+
+    await showDialog<void>(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Recuperação de senha'),
-        content: const Text(
-          'A recuperação automática de senha por e-mail ainda está sendo '
-          'preparada no servidor. Se precisar de ajuda com sua conta de voluntária, '
-          'fale com a coordenação do Elas por Elas.',
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Entendi'),
-          ),
-        ],
+      builder: (BuildContext dialogContext) => StatefulBuilder(
+        builder: (BuildContext dialogContext, StateSetter setDialogState) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: const Text('Recuperar senha'),
+            content: SingleChildScrollView(
+              child: Form(
+                key: dialogFormKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    const Text(
+                      'Informe o e-mail da sua conta para solicitar as instruções de recuperação.',
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      key: const Key('recovery_email_input'),
+                      controller: recoveryEmail,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'E-mail cadastrado',
+                        hintText: 'seu@email.com',
+                      ),
+                      validator: AuthValidators.email,
+                    ),
+                    if (feedback != null) ...<Widget>[
+                      const SizedBox(height: 12),
+                      StatusBanner(
+                        type: isError
+                            ? StatusBannerType.error
+                            : StatusBannerType.success,
+                        title: feedback!,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed:
+                    sending ? null : () => Navigator.of(dialogContext).pop(),
+                child: const Text('Fechar'),
+              ),
+              ElevatedButton(
+                key: const Key('recovery_submit_btn'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.coralDark,
+                  foregroundColor: AppColors.branco,
+                ),
+                onPressed: sending
+                    ? null
+                    : () async {
+                        if (!dialogFormKey.currentState!.validate()) return;
+                        setDialogState(() {
+                          sending = true;
+                          feedback = null;
+                          isError = false;
+                        });
+                        try {
+                          final String msg = await context
+                              .read<AuthRepository>()
+                              .requestPasswordRecovery(
+                                email: recoveryEmail.text,
+                              );
+                          setDialogState(() {
+                            feedback = msg;
+                            isError = false;
+                          });
+                        } on ApiException catch (e) {
+                          setDialogState(() {
+                            feedback = e.displayMessage;
+                            isError = true;
+                          });
+                        } catch (_) {
+                          setDialogState(() {
+                            feedback =
+                                'Não foi possível enviar a solicitação agora.';
+                            isError = true;
+                          });
+                        } finally {
+                          setDialogState(() => sending = false);
+                        }
+                      },
+                child: sending
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.branco,
+                        ),
+                      )
+                    : const Text('Enviar'),
+              ),
+            ],
+          );
+        },
       ),
     );
+    recoveryEmail.dispose();
   }
 
   @override
@@ -208,7 +304,8 @@ class _LoginViewState extends State<LoginView> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: _showForgotPasswordInfo,
+                        key: const Key('login_forgot_password_btn'),
+                        onPressed: _showForgotPasswordDialog,
                         child: const Text('Esqueceu a senha?'),
                       ),
                     ),

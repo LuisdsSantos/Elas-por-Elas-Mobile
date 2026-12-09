@@ -153,7 +153,8 @@ void main() {
       expect(find.text('DEAM Santo Amaro'), findsNothing);
 
       // Exclui CRM Maria Bonita com confirmação
-      await tester.ensureVisible(find.byKey(const Key('admin_delete_u-caruaru')));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -250));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('admin_delete_u-caruaru')));
       await tester.pumpAndSettle();
 

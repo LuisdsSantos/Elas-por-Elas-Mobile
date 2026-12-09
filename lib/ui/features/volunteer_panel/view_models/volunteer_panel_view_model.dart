@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../data/models/community_models.dart';
 import '../../../../data/models/profissional_model.dart';
 import '../../../../data/repositories/auth_repository.dart';
+import '../../../../data/repositories/community_repository.dart';
 import '../../../../data/repositories/volunteer_profile_repository.dart';
 import '../../../../data/services/api_exception.dart';
 
@@ -21,27 +23,36 @@ class VolunteerPanelViewModel extends ChangeNotifier {
   VolunteerPanelViewModel({
     required VolunteerProfileRepository profileRepository,
     required AuthRepository authRepository,
+    CommunityRepository? communityRepository,
   })  : _profileRepository = profileRepository,
-        _authRepository = authRepository;
+        _authRepository = authRepository,
+        _communityRepository = communityRepository;
 
   final VolunteerProfileRepository _profileRepository;
   final AuthRepository _authRepository;
+  final CommunityRepository? _communityRepository;
 
   ProfissionalModel? _profile;
+  ModerationDashboardModel? _moderation;
   bool _isLoading = false;
   bool _isSaving = false;
   bool _isTogglingAvailability = false;
+  bool _isModerating = false;
   String? _errorMessage;
   String? _availabilityError;
   String? _saveSuccessMessage;
+  String? _moderationFeedback;
 
   ProfissionalModel? get profile => _profile;
+  ModerationDashboardModel? get moderation => _moderation;
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
   bool get isTogglingAvailability => _isTogglingAvailability;
+  bool get isModerating => _isModerating;
   String? get errorMessage => _errorMessage;
   String? get availabilityError => _availabilityError;
   String? get saveSuccessMessage => _saveSuccessMessage;
+  String? get moderationFeedback => _moderationFeedback;
 
   /// Checklist de 5 critérios idêntico a `itensPerfil()` em `js/painel.js`.
   List<ProfileChecklistItem> get checklist {
@@ -85,6 +96,7 @@ class VolunteerPanelViewModel extends ChangeNotifier {
 
     try {
       _profile = await _profileRepository.fetchMyProfile();
+      await loadModeration();
     } on ApiException catch (e) {
       _errorMessage = e.isNotFound
           ? 'Esta conta não tem um perfil de voluntária. Faça o cadastro de voluntária para usar o painel.'
@@ -136,6 +148,81 @@ class VolunteerPanelViewModel extends ChangeNotifier {
       return false;
     } finally {
       _isSaving = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadModeration() async {
+    if (_communityRepository == null) return;
+    _moderation = await _communityRepository.fetchModerationDashboard();
+    notifyListeners();
+  }
+
+  Future<void> decideReport(String reportId, String decision) async {
+    if (_communityRepository == null || _isModerating) return;
+    _isModerating = true;
+    _moderationFeedback = null;
+    notifyListeners();
+    try {
+      await _communityRepository.decideReport(
+        reportId: reportId,
+        decision: decision,
+      );
+      _moderation = await _communityRepository.fetchModerationDashboard();
+      _moderationFeedback = 'Decisão registrada na fila de moderação.';
+    } finally {
+      _isModerating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> acknowledgeRiskAlert(String messageId) async {
+    if (_communityRepository == null || _isModerating) return;
+    _isModerating = true;
+    notifyListeners();
+    try {
+      await _communityRepository.acknowledgeRiskAlert(messageId);
+      _moderation = await _communityRepository.fetchModerationDashboard();
+      _moderationFeedback = 'Alerta marcado como acompanhado.';
+    } finally {
+      _isModerating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> replyAsModeration({
+    required String roomSlug,
+    required String text,
+  }) async {
+    if (_communityRepository == null || text.trim().isEmpty || _isModerating) {
+      return false;
+    }
+    _isModerating = true;
+    _moderationFeedback = null;
+    notifyListeners();
+    try {
+      await _communityRepository.replyAsModeration(
+        roomSlug: roomSlug,
+        text: text,
+      );
+      _moderationFeedback = 'Mensagem publicada como Moderação na roda.';
+      return true;
+    } finally {
+      _isModerating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toggleShift(String shiftId) async {
+    if (_communityRepository == null || _isModerating) return;
+    _isModerating = true;
+    _moderationFeedback = null;
+    notifyListeners();
+    try {
+      await _communityRepository.toggleShift(shiftId);
+      _moderation = await _communityRepository.fetchModerationDashboard();
+    } finally {
+      _isModerating = false;
       notifyListeners();
     }
   }

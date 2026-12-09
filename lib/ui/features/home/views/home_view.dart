@@ -56,33 +56,6 @@ class _HomeViewState extends State<HomeView> {
     super.dispose();
   }
 
-  void _showChatComingSoonDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        icon: const Icon(
-          Icons.forum_outlined,
-          size: 34,
-          color: AppColors.roxoEscuro,
-        ),
-        title: const Text('Roda de conversa em breve'),
-        content: const Text(
-          'A Roda de conversa anônima e moderada em tempo real está prevista '
-          'para a próxima fase do servidor.\n\n'
-          'Se quiser conversar agora com alguém, ligue gratuitamente para o 180 '
-          '(Central da Mulher) ou 188 (CVV — apoio emocional 24h).',
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Entendi'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final SessionRepository session = context.watch<SessionRepository>();
@@ -220,10 +193,9 @@ class _HomeViewState extends State<HomeView> {
               icon: Icons.forum_outlined,
               title: 'Roda de conversa',
               description: 'Espaço anônimo e moderado entre mulheres.',
-              ctaLabel: 'Saiba mais',
-              badge: 'Fase 2',
+              ctaLabel: 'Participar',
               isCoral: true,
-              onTap: _showChatComingSoonDialog,
+              onTap: () => context.push(AppRoutes.rodaDeConversa),
             ),
           ],
         ),
@@ -414,7 +386,6 @@ class _PathCard extends StatelessWidget {
     required this.ctaLabel,
     required this.isCoral,
     required this.onTap,
-    this.badge,
   });
 
   final IconData icon;
@@ -423,7 +394,6 @@ class _PathCard extends StatelessWidget {
   final String ctaLabel;
   final bool isCoral;
   final VoidCallback onTap;
-  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -442,38 +412,14 @@ class _PathCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.branco,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: accent, size: 22),
-                  ),
-                  if (badge != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: accent,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        badge!,
-                        style: text.bodySmall?.copyWith(
-                          color: AppColors.branco,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                ],
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.branco,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: accent, size: 22),
               ),
               const SizedBox(height: 10),
               Text(
