@@ -3,8 +3,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/repositories/session_repository.dart';
 import '../../../domain/models/user_role.dart';
+import '../../features/about/views/about_view.dart';
+import '../../features/home/views/home_view.dart';
+import '../../features/onboarding/views/onboarding_view.dart';
 import '../../features/shell/feature_placeholder_view.dart';
-import '../../features/shell/sprint1_home_view.dart';
+import '../../features/triage/views/triage_view.dart';
+import '../../features/volunteers/views/volunteers_view.dart';
 import '../safety/camouflage_screen.dart';
 import '../safety/safety_controller.dart';
 import '../widgets/scaffold_with_nav_bar.dart';
@@ -105,6 +109,11 @@ class AppRouter {
       },
       routes: <RouteBase>[
         GoRoute(
+          path: AppRoutes.onboarding,
+          builder: (BuildContext context, GoRouterState state) =>
+              const OnboardingView(),
+        ),
+        GoRoute(
           path: AppRoutes.camuflagem,
           builder: (BuildContext context, GoRouterState state) {
             return CamouflageScreen(
@@ -126,7 +135,7 @@ class AppRouter {
                 GoRoute(
                   path: AppRoutes.inicio,
                   builder: (BuildContext context, GoRouterState state) =>
-                      const Sprint1HomeView(),
+                      const HomeView(),
                 ),
               ],
             ),
@@ -149,12 +158,7 @@ class AppRouter {
                 GoRoute(
                   path: AppRoutes.voluntarias,
                   builder: (BuildContext context, GoRouterState state) =>
-                      const FeaturePlaceholderView(
-                    title: 'Rede de voluntárias',
-                    subtitle:
-                        'Diretório de profissionais verificadas com filtros por área, município e modalidade (Sprint 2 · EP-06).',
-                    icon: Icons.people_outline_rounded,
-                  ),
+                      const VolunteersView(),
                 ),
               ],
             ),
@@ -177,13 +181,7 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.triagem,
           builder: (BuildContext context, GoRouterState state) =>
-              const FeaturePlaceholderView(
-            title: 'Formulário de acolhimento',
-            subtitle:
-                'Árvore de decisão com 9 perguntas Sim/Não sem coleta de relatos (Sprint 2 · EP-04).',
-            icon: Icons.assignment_outlined,
-            standalone: true,
-          ),
+              const TriageView(),
         ),
         GoRoute(
           path: AppRoutes.login,
@@ -222,13 +220,7 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.quemSomos,
           builder: (BuildContext context, GoRouterState state) =>
-              const FeaturePlaceholderView(
-            title: 'Quem somos',
-            subtitle:
-                'Princípios, limites da plataforma e perguntas frequentes (Sprint 2 · EP-03).',
-            icon: Icons.info_outline_rounded,
-            standalone: true,
-          ),
+              const AboutView(),
         ),
       ],
     );

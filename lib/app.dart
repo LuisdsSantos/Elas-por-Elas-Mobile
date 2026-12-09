@@ -10,6 +10,7 @@ import 'data/services/api_client.dart';
 import 'data/services/external_launcher_service.dart';
 import 'data/services/local_cache_service.dart';
 import 'ui/core/router/app_router.dart';
+import 'ui/core/router/app_routes.dart';
 import 'ui/core/safety/privacy_shield_wrapper.dart';
 import 'ui/core/safety/safety_controller.dart';
 import 'ui/core/theme/app_theme.dart';
@@ -23,12 +24,14 @@ class ElasPorElasApp extends StatefulWidget {
     required this.cacheService,
     this.apiClient,
     this.launcherService = const ExternalLauncherService(),
+    this.initialLocation,
   });
 
   final SessionRepository sessionRepository;
   final LocalCacheService cacheService;
   final ApiClient? apiClient;
   final ExternalLauncherService launcherService;
+  final String? initialLocation;
 
   @override
   State<ElasPorElasApp> createState() => _ElasPorElasAppState();
@@ -68,6 +71,10 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
     _router = AppRouter.create(
       sessionRepository: widget.sessionRepository,
       safetyController: _safetyController,
+      initialLocation: widget.initialLocation ??
+          (widget.cacheService.onboardingCompleted
+              ? AppRoutes.inicio
+              : AppRoutes.onboarding),
     );
   }
 
