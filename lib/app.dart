@@ -9,6 +9,8 @@ import 'data/repositories/support_network_repository.dart';
 import 'data/services/api_client.dart';
 import 'data/services/external_launcher_service.dart';
 import 'data/services/local_cache_service.dart';
+import 'data/services/location_service.dart';
+import 'data/services/osrm_routing_service.dart';
 import 'ui/core/router/app_router.dart';
 import 'ui/core/router/app_routes.dart';
 import 'ui/core/safety/privacy_shield_wrapper.dart';
@@ -24,6 +26,8 @@ class ElasPorElasApp extends StatefulWidget {
     required this.cacheService,
     this.apiClient,
     this.launcherService = const ExternalLauncherService(),
+    this.routingService,
+    this.locationService = const GeolocatorLocationService(),
     this.initialLocation,
   });
 
@@ -31,6 +35,8 @@ class ElasPorElasApp extends StatefulWidget {
   final LocalCacheService cacheService;
   final ApiClient? apiClient;
   final ExternalLauncherService launcherService;
+  final OsrmRoutingService? routingService;
+  final LocationService locationService;
   final String? initialLocation;
 
   @override
@@ -40,6 +46,8 @@ class ElasPorElasApp extends StatefulWidget {
 class _ElasPorElasAppState extends State<ElasPorElasApp> {
   late final ApiClient _apiClient;
   late final bool _ownsApiClient;
+  late final OsrmRoutingService _routingService;
+  late final bool _ownsRoutingService;
   late final SupportNetworkRepository _supportNetworkRepository;
   late final SafetyController _safetyController;
   late final GoRouter _router;
@@ -56,6 +64,9 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
             notice: 'Sua sessão expirou. Entre novamente.',
           ),
         );
+
+    _ownsRoutingService = widget.routingService == null;
+    _routingService = widget.routingService ?? OsrmRoutingService();
 
     _supportNetworkRepository = SupportNetworkRepository(
       apiClient: _apiClient,
@@ -82,6 +93,9 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
   void dispose() {
     _router.dispose();
     _safetyController.dispose();
+    if (_ownsRoutingService) {
+      _routingService.dispose();
+    }
     if (_ownsApiClient) {
       _apiClient.dispose();
     }
@@ -104,6 +118,8 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
           value: _supportNetworkRepository,
         ),
         Provider<ExternalLauncherService>.value(value: widget.launcherService),
+        Provider<OsrmRoutingService>.value(value: _routingService),
+        Provider<LocationService>.value(value: widget.locationService),
       ],
       child: Builder(
         builder: (BuildContext context) {

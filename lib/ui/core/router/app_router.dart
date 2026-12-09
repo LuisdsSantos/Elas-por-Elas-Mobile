@@ -5,6 +5,7 @@ import '../../../data/repositories/session_repository.dart';
 import '../../../domain/models/user_role.dart';
 import '../../features/about/views/about_view.dart';
 import '../../features/home/views/home_view.dart';
+import '../../features/map/views/map_view.dart';
 import '../../features/onboarding/views/onboarding_view.dart';
 import '../../features/shell/feature_placeholder_view.dart';
 import '../../features/triage/views/triage_view.dart';
@@ -144,12 +145,7 @@ class AppRouter {
                 GoRoute(
                   path: AppRoutes.mapa,
                   builder: (BuildContext context, GoRouterState state) =>
-                      const FeaturePlaceholderView(
-                    title: 'Postos próximos',
-                    subtitle:
-                        'Mapa interativo com seed V4 de Pernambuco, origem manual e rotas OSRM (Sprint 3 · EP-05).',
-                    icon: Icons.map_outlined,
-                  ),
+                      const MapView(),
                 ),
               ],
             ),
