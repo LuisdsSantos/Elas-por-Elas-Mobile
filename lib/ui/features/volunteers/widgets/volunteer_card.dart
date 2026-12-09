@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../../../data/models/profissional_model.dart';
 import '../../../../data/services/external_launcher_service.dart';
 import '../../../../domain/constants/support_catalog.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/save_support_button.dart';
 
 /// Card de profissional voluntária verificada (US-06.1).
 class VolunteerCard extends StatelessWidget {
@@ -13,10 +15,12 @@ class VolunteerCard extends StatelessWidget {
     super.key,
     required this.volunteer,
     required this.onViewProfile,
+    this.showSaveButton = true,
   });
 
   final ProfissionalModel volunteer;
   final VoidCallback onViewProfile;
+  final bool showSaveButton;
 
   String _initials(String name) {
     final List<String> parts = name
@@ -203,6 +207,12 @@ class VolunteerCard extends StatelessWidget {
                             icon: Icons.call_rounded,
                             onPressed: () => launcher.dialPhone(phone),
                           ),
+                  if (showSaveButton)
+                    SaveSupportButton(
+                      targetId: volunteer.id,
+                      isUnit: false,
+                      redirectPath: AppRoutes.voluntarias,
+                    ),
                 ],
               ),
             ],

@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../../../data/models/profissional_model.dart';
 import '../../../../data/services/external_launcher_service.dart';
 import '../../../../domain/constants/support_catalog.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/save_support_button.dart';
 import '../../../core/widgets/status_banner.dart';
 
 /// Modal de perfil completo da voluntária (US-06.2) com orientações de segurança
@@ -266,6 +268,11 @@ class _VolunteerDetailSheetState extends State<VolunteerDetailSheet> {
                     icon: Icons.call_rounded,
                     onPressed: () => launcher.dialPhone(phone),
                   ),
+                SaveSupportButton(
+                  targetId: v.id,
+                  isUnit: false,
+                  redirectPath: AppRoutes.voluntarias,
+                ),
               ],
             ),
             const SizedBox(height: 18),

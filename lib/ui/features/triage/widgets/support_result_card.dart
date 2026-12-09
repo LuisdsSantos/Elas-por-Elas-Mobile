@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../../../data/services/external_launcher_service.dart';
 import '../../../../domain/constants/support_catalog.dart';
 import '../../../../domain/models/support_result_item.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/save_support_button.dart';
 
 /// Card unificado de resultado (Unidade Pública ou Profissional Voluntária)
 /// exibido após a triagem (US-04.4), com ações diretas em 1 toque.
@@ -246,6 +248,11 @@ class _SupportResultCardState extends State<SupportResultCard> {
                     icon: Icons.map_outlined,
                     onPressed: widget.onOpenMap,
                   ),
+                SaveSupportButton(
+                  targetId: item.id,
+                  isUnit: item.isUnit,
+                  redirectPath: AppRoutes.triagem,
+                ),
               ],
             ),
           ],

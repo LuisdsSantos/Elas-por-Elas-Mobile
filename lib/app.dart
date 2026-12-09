@@ -4,8 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 import 'core/config/app_config.dart';
+import 'data/repositories/auth_repository.dart';
+import 'data/repositories/my_support_repository.dart';
 import 'data/repositories/session_repository.dart';
 import 'data/repositories/support_network_repository.dart';
+import 'data/repositories/volunteer_profile_repository.dart';
 import 'data/services/api_client.dart';
 import 'data/services/external_launcher_service.dart';
 import 'data/services/local_cache_service.dart';
@@ -48,6 +51,9 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
   late final bool _ownsApiClient;
   late final OsrmRoutingService _routingService;
   late final bool _ownsRoutingService;
+  late final AuthRepository _authRepository;
+  late final MySupportRepository _mySupportRepository;
+  late final VolunteerProfileRepository _volunteerProfileRepository;
   late final SupportNetworkRepository _supportNetworkRepository;
   late final SafetyController _safetyController;
   late final GoRouter _router;
@@ -68,6 +74,20 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
     _ownsRoutingService = widget.routingService == null;
     _routingService = widget.routingService ?? OsrmRoutingService();
 
+    _authRepository = AuthRepository(
+      apiClient: _apiClient,
+      sessionRepository: widget.sessionRepository,
+    );
+
+    _mySupportRepository = MySupportRepository(
+      apiClient: _apiClient,
+      sessionRepository: widget.sessionRepository,
+    );
+
+    _volunteerProfileRepository = VolunteerProfileRepository(
+      apiClient: _apiClient,
+    );
+
     _supportNetworkRepository = SupportNetworkRepository(
       apiClient: _apiClient,
       cacheService: widget.cacheService,
@@ -76,7 +96,10 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
     _safetyController = SafetyController(
       sessionRepository: widget.sessionRepository,
       cacheService: widget.cacheService,
-      onQuickExitMemoryCleanup: _supportNetworkRepository.clearInMemoryCache,
+      onQuickExitMemoryCleanup: () {
+        _supportNetworkRepository.clearInMemoryCache();
+        _mySupportRepository.clear();
+      },
     );
 
     _router = AppRouter.create(
@@ -92,6 +115,7 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
   @override
   void dispose() {
     _router.dispose();
+    _mySupportRepository.dispose();
     _safetyController.dispose();
     if (_ownsRoutingService) {
       _routingService.dispose();
@@ -109,10 +133,17 @@ class _ElasPorElasAppState extends State<ElasPorElasApp> {
         ChangeNotifierProvider<SessionRepository>.value(
           value: widget.sessionRepository,
         ),
+        ChangeNotifierProvider<MySupportRepository>.value(
+          value: _mySupportRepository,
+        ),
         ChangeNotifierProvider<SafetyController>.value(
           value: _safetyController,
         ),
         Provider<ApiClient>.value(value: _apiClient),
+        Provider<AuthRepository>.value(value: _authRepository),
+        Provider<VolunteerProfileRepository>.value(
+          value: _volunteerProfileRepository,
+        ),
         Provider<LocalCacheService>.value(value: widget.cacheService),
         Provider<SupportNetworkRepository>.value(
           value: _supportNetworkRepository,

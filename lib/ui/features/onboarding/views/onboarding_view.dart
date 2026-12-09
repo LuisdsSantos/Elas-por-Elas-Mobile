@@ -101,7 +101,7 @@ class OnboardingView extends StatelessWidget {
                     .setOnboardingCompleted(true);
                 if (context.mounted) {
                   context.go(AppRoutes.inicio);
-                  context.push(AppRoutes.login);
+                  context.push(AppRoutes.cadastroVoluntaria);
                 }
               },
             ),

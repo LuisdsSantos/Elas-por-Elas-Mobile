@@ -4,11 +4,16 @@ import 'package:go_router/go_router.dart';
 import '../../../data/repositories/session_repository.dart';
 import '../../../domain/models/user_role.dart';
 import '../../features/about/views/about_view.dart';
+import '../../features/auth/views/login_view.dart';
+import '../../features/auth/views/register_user_view.dart';
+import '../../features/auth/views/register_volunteer_view.dart';
 import '../../features/home/views/home_view.dart';
 import '../../features/map/views/map_view.dart';
+import '../../features/my_support/views/my_support_view.dart';
 import '../../features/onboarding/views/onboarding_view.dart';
 import '../../features/shell/feature_placeholder_view.dart';
 import '../../features/triage/views/triage_view.dart';
+import '../../features/volunteer_panel/views/volunteer_panel_view.dart';
 import '../../features/volunteers/views/volunteers_view.dart';
 import '../safety/camouflage_screen.dart';
 import '../safety/safety_controller.dart';
@@ -163,12 +168,7 @@ class AppRouter {
                 GoRoute(
                   path: AppRoutes.meuApoio,
                   builder: (BuildContext context, GoRouterState state) =>
-                      const FeaturePlaceholderView(
-                    title: 'Meu apoio',
-                    subtitle:
-                        'Seus serviços públicos e profissionais favoritos salvos na conta (Sprint 4 · EP-07).',
-                    icon: Icons.favorite_outline_rounded,
-                  ),
+                      const MySupportView(),
                 ),
               ],
             ),
@@ -181,26 +181,26 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.login,
-          builder: (BuildContext context, GoRouterState state) =>
-              FeaturePlaceholderView(
-            title: 'Acessar conta',
-            subtitle: state.uri.queryParameters['redirectTo'] != null
-                ? 'Entre para continuar para ${state.uri.queryParameters['redirectTo']}. (Sprint 4 · EP-07)'
-                : 'Login unificado para usuárias, voluntárias e administradoras (Sprint 4 · EP-07).',
-            icon: Icons.lock_outline_rounded,
-            standalone: true,
+          builder: (BuildContext context, GoRouterState state) => LoginView(
+            redirectTo: state.uri.queryParameters['redirectTo'],
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.cadastroUsuaria,
+          builder: (BuildContext context, GoRouterState state) =>
+              RegisterUserView(
+            redirectTo: state.uri.queryParameters['redirectTo'],
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.cadastroVoluntaria,
+          builder: (BuildContext context, GoRouterState state) =>
+              const RegisterVolunteerView(),
         ),
         GoRoute(
           path: AppRoutes.painelVoluntaria,
           builder: (BuildContext context, GoRouterState state) =>
-              const FeaturePlaceholderView(
-            title: 'Painel da voluntária',
-            subtitle:
-                'Gestão de perfil, disponibilidade, guias e conta (Sprint 4 · EP-08).',
-            icon: Icons.volunteer_activism_outlined,
-            standalone: true,
-          ),
+              const VolunteerPanelView(),
         ),
         GoRoute(
           path: AppRoutes.painelAdmin,

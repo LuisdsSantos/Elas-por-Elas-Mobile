@@ -5,8 +5,10 @@ import '../../../../data/models/unidade_apoio_model.dart';
 import '../../../../data/services/external_launcher_service.dart';
 import '../../../../domain/constants/support_catalog.dart';
 import '../../../../domain/use_cases/geo_utils.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/save_support_button.dart';
 import 'unit_marker_pin.dart';
 
 /// Bottom Sheet de detalhes de um ponto de apoio no mapa (US-05.6).
@@ -208,6 +210,11 @@ class UnitDetailSheet extends StatelessWidget {
                 label: 'Google Maps',
                 icon: Icons.open_in_new_rounded,
                 onPressed: onOpenMaps,
+              ),
+              SaveSupportButton(
+                targetId: unit.id,
+                isUnit: true,
+                redirectPath: AppRoutes.mapa,
               ),
             ],
           ),
